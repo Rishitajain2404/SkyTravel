@@ -1,0 +1,12 @@
+﻿.sf/
+.sfdx/
+.localdevserver/
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+*.backup

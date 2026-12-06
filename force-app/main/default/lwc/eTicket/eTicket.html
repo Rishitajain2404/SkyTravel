@@ -1,0 +1,163 @@
+<template>
+    <template if:true={hasTicket}>
+        <div class="ticket-page">
+
+            <div class="toolbar">
+                <button type="button" class="back-button" onclick={handleClose}>← Back to home</button>
+                <button type="button" class="print-button" onclick={handlePrint}>Print e-ticket</button>
+            </div>
+
+            <div class="ticket-card">
+
+                <!-- HEADER -->
+                <div class="ticket-header">
+                    <div>
+                        <span class="ticket-brand">✈ SkyTravel</span>
+                        <h1>Electronic ticket</h1>
+                    </div>
+                    <span class={statusClass}>{ticket.bookingStatus}</span>
+                </div>
+
+                <!-- REFERENCE STRIP -->
+                <div class="reference">
+                    <div>
+                        <span>Booking reference</span>
+                        <strong>{ticket.bookingReference}</strong>
+                    </div>
+                    <div>
+                        <span>Trip type</span>
+                        <strong>{ticket.tripType}</strong>
+                    </div>
+                    <div>
+                        <span>Travel class</span>
+                        <strong>{ticket.cabinClass}</strong>
+                    </div>
+                </div>
+
+                <!-- OUTBOUND -->
+                <section class="leg">
+                    <div class="leg-head">
+                        <span class="leg-tag">Outbound</span>
+                        <div class="leg-airline">
+                            <template if:true={ticket.airlineLogo}>
+                                <img src={ticket.airlineLogo} alt="" class="airline-logo" />
+                            </template>
+                            <div>
+                                <strong>{ticket.airlineName}</strong>
+                                <span>{ticket.flightNumber}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="route">
+                        <div class="point">
+                            <span class="code">{ticket.departureAirport}</span>
+                            <span class="city">{fromName}</span>
+                            <span class="when">{ticket.departureDateTime}</span>
+                        </div>
+
+                        <div class="route-middle">
+                            <template if:true={showOutboundDuration}>
+                                <small>{ticket.duration}</small>
+                            </template>
+                            <div class="route-line"><span>✈</span></div>
+                            <small>{outboundStopsLabel}</small>
+                        </div>
+
+                        <div class="point end">
+                            <span class="code">{ticket.arrivalAirport}</span>
+                            <span class="city">{toName}</span>
+                            <span class="when">{ticket.arrivalDateTime}</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RETURN -->
+                <template if:true={isRoundTrip}>
+                    <section class="leg">
+                        <div class="leg-head">
+                            <span class="leg-tag return">Return</span>
+                            <div class="leg-airline">
+                                <template if:true={ticket.returnAirlineLogo}>
+                                    <img src={ticket.returnAirlineLogo} alt="" class="airline-logo" />
+                                </template>
+                                <div>
+                                    <strong>{ticket.returnAirlineName}</strong>
+                                    <span>{ticket.returnFlightNumber}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="route">
+                            <div class="point">
+                                <span class="code">{ticket.returnDepartureAirport}</span>
+                                <span class="city">{toName}</span>
+                                <span class="when">{ticket.returnDepartureDateTime}</span>
+                            </div>
+
+                            <div class="route-middle">
+                                <template if:true={showReturnDuration}>
+                                    <small>{ticket.returnDuration}</small>
+                                </template>
+                                <div class="route-line"><span>✈</span></div>
+                                <small>{returnStopsLabel}</small>
+                            </div>
+
+                            <div class="point end">
+                                <span class="code">{ticket.returnArrivalAirport}</span>
+                                <span class="city">{fromName}</span>
+                                <span class="when">{ticket.returnArrivalDateTime}</span>
+                            </div>
+                        </div>
+                    </section>
+                </template>
+
+                <!-- PASSENGERS -->
+                <section class="passengers">
+                    <div class="section-head">
+                        <h2>Travellers</h2>
+                        <span>{passengerCount} in total</span>
+                    </div>
+
+                    <template if:true={hasPassengers}>
+                        <template for:each={ticket.passengers} for:item="passenger">
+                            <div key={passenger.number} class="passenger-row">
+                                <div>
+                                    <span class="label">Traveller {passenger.number}</span>
+                                    <strong>{passenger.firstName} {passenger.lastName}</strong>
+                                    <small>{passenger.passengerType}</small>
+                                </div>
+                                <div>
+                                    <span class="label">Gender</span>
+                                    <strong>{passenger.gender}</strong>
+                                </div>
+                                <div>
+                                    <span class="label">Email</span>
+                                    <strong class="wrap">{passenger.email}</strong>
+                                </div>
+                                <div>
+                                    <span class="label">Phone</span>
+                                    <strong>{passenger.phone}</strong>
+                                </div>
+                            </div>
+                        </template>
+                    </template>
+                </section>
+
+                <!-- FARE -->
+                <div class="fare">
+                    <div>
+                        <span>Total fare</span>
+                        <small>Complete itinerary, all travellers</small>
+                    </div>
+                    <strong>{formattedPrice}</strong>
+                </div>
+
+                <div class="ticket-footer">
+                    Thank you for choosing SkyTravel. Please carry a valid photo ID when you travel.
+                </div>
+
+            </div>
+        </div>
+    </template>
+</template>

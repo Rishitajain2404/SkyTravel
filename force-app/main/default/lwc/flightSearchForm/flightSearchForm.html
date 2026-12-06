@@ -1,0 +1,205 @@
+<template>
+    <div class="search-card">
+
+        <!-- TRIP TYPE -->
+        <div class="card-top">
+            <div class="trip-toggle">
+                <button type="button" class={oneWayClass} data-type="One Way" onclick={handleTripType}>
+                    One way
+                </button>
+                <button type="button" class={roundTripClass} data-type="Round Trip" onclick={handleTripType}>
+                    Round trip
+                </button>
+            </div>
+            <span class="top-hint">Fares in INR · up to 9 travellers</span>
+        </div>
+
+        <!-- ROUTE -->
+        <div class="route-row">
+
+            <!-- FROM -->
+            <div class="field">
+                <label class="field-label">
+                    <span class="label-text">
+                        From
+                        <template if:true={departureId}>
+                            <span class="chip">✓ {departureId}</span>
+                        </template>
+                    </span>
+
+                    <span class="input-shell">
+                        <span class="input-icon">⌖</span>
+                        <input
+                            type="text"
+                            placeholder="City or airport (e.g. Delhi)"
+                            value={departureSearchText}
+                            oninput={handleDepartureInput}
+                            autocomplete="off" />
+                    </span>
+                </label>
+
+                <template if:true={isSearchingDeparture}>
+                    <div class="suggestions status">Searching airports…</div>
+                </template>
+
+                <template if:true={showDepartureSuggestions}>
+                    <div class="suggestions">
+                        <template for:each={departureSuggestions} for:item="airport">
+                            <button
+                                key={airport.airportCode}
+                                type="button"
+                                class="suggestion"
+                                data-code={airport.airportCode}
+                                data-label={airport.label}
+                                onclick={handleSelectDepartureAirport}>
+                                <span class="suggestion-text">
+                                    <strong>{airport.airportName}</strong>
+                                    <small>
+                                        {airport.cityName}
+                                        <template if:true={airport.countryName}>, {airport.countryName}</template>
+                                    </small>
+                                </span>
+                                <span class="suggestion-code">{airport.airportCode}</span>
+                            </button>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <button type="button" class="swap-button" onclick={handleSwap} title="Swap airports" aria-label="Swap airports">
+                ⇄
+            </button>
+
+            <!-- TO -->
+            <div class="field">
+                <label class="field-label">
+                    <span class="label-text">
+                        To
+                        <template if:true={arrivalId}>
+                            <span class="chip">✓ {arrivalId}</span>
+                        </template>
+                    </span>
+
+                    <span class="input-shell">
+                        <span class="input-icon">⌖</span>
+                        <input
+                            type="text"
+                            placeholder="City or airport (e.g. Mumbai)"
+                            value={arrivalSearchText}
+                            oninput={handleArrivalInput}
+                            autocomplete="off" />
+                    </span>
+                </label>
+
+                <template if:true={isSearchingArrival}>
+                    <div class="suggestions status">Searching airports…</div>
+                </template>
+
+                <template if:true={showArrivalSuggestions}>
+                    <div class="suggestions">
+                        <template for:each={arrivalSuggestions} for:item="airport">
+                            <button
+                                key={airport.airportCode}
+                                type="button"
+                                class="suggestion"
+                                data-code={airport.airportCode}
+                                data-label={airport.label}
+                                onclick={handleSelectArrivalAirport}>
+                                <span class="suggestion-text">
+                                    <strong>{airport.airportName}</strong>
+                                    <small>
+                                        {airport.cityName}
+                                        <template if:true={airport.countryName}>, {airport.countryName}</template>
+                                    </small>
+                                </span>
+                                <span class="suggestion-code">{airport.airportCode}</span>
+                            </button>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- DATES -->
+        <div class="options-row">
+
+            <div class="field">
+                <label class="field-label">
+                    <span class="label-text">Departure</span>
+                    <span class="input-shell">
+                        <span class="input-icon">▣</span>
+                        <input
+                            type="date"
+                            value={outboundDate}
+                            min={todayString}
+                            onchange={handleOutboundDateChange} />
+                    </span>
+                </label>
+            </div>
+
+            <template if:true={isRoundTrip}>
+                <div class="field">
+                    <label class="field-label">
+                        <span class="label-text">Return</span>
+                        <span class="input-shell">
+                            <span class="input-icon">▣</span>
+                            <input
+                                type="date"
+                                value={returnDate}
+                                min={returnMin}
+                                onchange={handleReturnDateChange} />
+                        </span>
+                    </label>
+                </div>
+            </template>
+
+            <!-- ADULTS -->
+            <div class="field">
+                <span class="label-text">Adults</span>
+                <div class="counter">
+                    <button type="button" class="counter-button" data-field="adults"
+                        onclick={handleDecrease} disabled={adultsMinusDisabled}>−</button>
+                    <span class="counter-value">{adults}</span>
+                    <button type="button" class="counter-button" data-field="adults"
+                        onclick={handleIncrease} disabled={plusDisabled}>+</button>
+                </div>
+            </div>
+
+            <!-- CHILDREN -->
+            <div class="field">
+                <span class="label-text">Children</span>
+                <div class="counter">
+                    <button type="button" class="counter-button" data-field="children"
+                        onclick={handleDecrease} disabled={childrenMinusDisabled}>−</button>
+                    <span class="counter-value">{children}</span>
+                    <button type="button" class="counter-button" data-field="children"
+                        onclick={handleIncrease} disabled={plusDisabled}>+</button>
+                </div>
+            </div>
+
+            <!-- CLASS -->
+            <div class="field">
+                <label class="field-label">
+                    <span class="label-text">Travel class</span>
+                    <span class="input-shell">
+                        <span class="input-icon">✦</span>
+                        <select onchange={handleCabinClassChange}>
+                            <template for:each={cabinOptions} for:item="option">
+                                <option key={option.value} value={option.value} selected={option.selected}>
+                                    {option.label}
+                                </option>
+                            </template>
+                        </select>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <!-- SEARCH -->
+        <button type="button" class="search-button" onclick={handleSearch} disabled={isSearching}>
+            <span>{searchButtonLabel}</span>
+            <span class="search-arrow">→</span>
+        </button>
+
+    </div>
+</template>

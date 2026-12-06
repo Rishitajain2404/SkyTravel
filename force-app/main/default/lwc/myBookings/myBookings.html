@@ -1,0 +1,159 @@
+<template>
+    <section class="bookings">
+
+        <!-- HEADER -->
+        <div class="bookings-header">
+            <div>
+                <h1>My bookings</h1>
+                <p>View tickets and manage your flight reservations.</p>
+            </div>
+
+            <button type="button" class="refresh-button" onclick={handleRefresh}>
+                ↻ Refresh
+            </button>
+        </div>
+
+        <!-- LOADING -->
+        <template if:true={isLoading}>
+            <div class="note">Loading your bookings…</div>
+            <div class="booking-card skeleton">
+                <div class="sk-line sk-short"></div>
+                <div class="sk-line sk-long"></div>
+            </div>
+            <div class="booking-card skeleton">
+                <div class="sk-line sk-short"></div>
+                <div class="sk-line sk-long"></div>
+            </div>
+        </template>
+
+        <!-- ERROR -->
+        <template if:true={showError}>
+            <div class="error-box">{errorMessage}</div>
+        </template>
+
+        <!-- LIST -->
+        <template if:true={hasBookings}>
+            <template if:false={isLoading}>
+                <div class="count">{bookingCountLabel}</div>
+
+                <template for:each={displayBookings} for:item="booking">
+                    <article key={booking.Id} class="booking-card">
+
+                        <div class="card-top">
+                            <div class="airline">
+                                <span class="airline-icon">✈</span>
+                                <div>
+                                    <h3>{booking.Airline_Name__c}</h3>
+                                    <p>{booking.Flight_Number__c} · {booking.Name}</p>
+                                </div>
+                            </div>
+
+                            <span class={booking.statusClass}>{booking.statusLabel}</span>
+                        </div>
+
+                        <div class="route">
+                            <div class="point">
+                                <span class="label">Outbound · from</span>
+                                <strong>{booking.Departure_City__c}</strong>
+                                <small>{booking.departureLabel}</small>
+                            </div>
+
+                            <span class="arrow">→</span>
+
+                            <div class="point end">
+                                <span class="label">To</span>
+                                <strong>{booking.Destination_City__c}</strong>
+                                <small>{booking.arrivalLabel}</small>
+                            </div>
+                        </div>
+
+                        <template if:true={booking.isRoundTrip}>
+                            <div class="route return-route">
+                                <div class="point">
+                                    <span class="label">Return · from</span>
+                                    <strong>{booking.Destination_City__c}</strong>
+                                    <small>{booking.returnDepartureLabel}</small>
+                                </div>
+
+                                <span class="arrow">→</span>
+
+                                <div class="point end">
+                                    <span class="label">To</span>
+                                    <strong>{booking.Departure_City__c}</strong>
+                                    <small>{booking.returnArrivalLabel}</small>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div class="info">
+                            <div>
+                                <span class="label">Trip</span>
+                                <strong>{booking.Trip_Type__c}</strong>
+                            </div>
+                            <div>
+                                <span class="label">Class</span>
+                                <strong>{booking.Cabin_Class__c}</strong>
+                            </div>
+                            <div>
+                                <span class="label">Travellers</span>
+                                <strong>{booking.Total_Passengers__c}</strong>
+                            </div>
+                            <div>
+                                <span class="label">Total fare</span>
+                                <strong>{booking.totalLabel}</strong>
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button
+                                type="button"
+                                class="view-button"
+                                data-id={booking.Id}
+                                onclick={handleViewTicket}>
+                                View ticket
+                            </button>
+
+                            <template if:true={booking.canCancel}>
+                                <button
+                                    type="button"
+                                    class="cancel-button"
+                                    data-id={booking.Id}
+                                    onclick={handleAskCancel}
+                                    disabled={booking.isCancellationDisabled}>
+                                    Cancel booking
+                                </button>
+                            </template>
+
+                            <template if:true={booking.isConfirming}>
+                                <div class="confirm-box">
+                                    <span>Cancel this booking?</span>
+                                    <button
+                                        type="button"
+                                        class="danger-button"
+                                        data-id={booking.Id}
+                                        onclick={handleConfirmCancel}>
+                                        Yes, cancel
+                                    </button>
+                                    <button type="button" class="keep-button" onclick={handleKeepBooking}>
+                                        Keep
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                    </article>
+                </template>
+            </template>
+        </template>
+
+        <!-- EMPTY -->
+        <template if:true={showEmptyState}>
+            <div class="empty">
+                <span class="empty-icon">✈</span>
+                <h3>No bookings yet</h3>
+                <p>Your flight bookings will appear here after you book a flight.</p>
+            </div>
+        </template>
+
+    </section>
+</template>

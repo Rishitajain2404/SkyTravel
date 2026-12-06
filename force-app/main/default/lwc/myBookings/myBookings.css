@@ -1,0 +1,362 @@
+:host {
+    display: block;
+
+    --st-navy: #0b1f44;
+    --st-brand: #2563eb;
+    --st-brand-dark: #1d4ed8;
+    --st-brand-soft: #eaf1ff;
+    --st-surface: #ffffff;
+    --st-text: #0f172a;
+    --st-muted: #64748b;
+    --st-border: #e2e8f0;
+    --st-success: #15803d;
+    --st-success-soft: #e8f7ee;
+    --st-danger: #b91c1c;
+    --st-danger-soft: #fdecec;
+    --st-warning: #b45309;
+    --st-warning-soft: #fff4de;
+    --st-radius: 16px;
+}
+
+.bookings {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.bookings-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.bookings-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--st-text);
+}
+
+.bookings-header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--st-muted);
+}
+
+.refresh-button {
+    padding: 10px 18px;
+    border: 1px solid var(--st-border);
+    border-radius: 10px;
+    background: var(--st-surface);
+    color: var(--st-text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.refresh-button:hover {
+    border-color: var(--st-brand);
+    color: var(--st-brand);
+}
+
+.count,
+.note {
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--st-muted);
+}
+
+/* ---------- Card ---------- */
+.booking-card {
+    margin-bottom: 16px;
+    padding: 22px;
+    border: 1px solid var(--st-border);
+    border-radius: var(--st-radius);
+    background: var(--st-surface);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.airline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.airline-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--st-brand-soft);
+    color: var(--st-brand);
+    font-size: 18px;
+}
+
+.airline h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--st-text);
+}
+
+.airline p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--st-muted);
+}
+
+.status-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.status-pill.confirmed {
+    background: var(--st-success-soft);
+    color: var(--st-success);
+}
+
+.status-pill.pending {
+    background: var(--st-warning-soft);
+    color: var(--st-warning);
+}
+
+.status-pill.cancelled {
+    background: var(--st-danger-soft);
+    color: var(--st-danger);
+}
+
+/* ---------- Route ---------- */
+.route {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f8fafd;
+}
+
+.return-route {
+    margin-top: 10px;
+}
+
+.point {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.point.end {
+    text-align: right;
+}
+
+.point strong {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--st-text);
+}
+
+.point small {
+    font-size: 12px;
+    color: var(--st-muted);
+}
+
+.arrow {
+    font-size: 20px;
+    color: var(--st-brand);
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--st-muted);
+}
+
+/* ---------- Info ---------- */
+.info {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.info div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.info strong {
+    font-size: 14px;
+    color: var(--st-text);
+}
+
+/* ---------- Actions ---------- */
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--st-border);
+}
+
+.view-button,
+.cancel-button,
+.danger-button,
+.keep-button {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.view-button {
+    border: none;
+    background: var(--st-brand);
+    color: #ffffff;
+}
+
+.view-button:hover {
+    background: var(--st-brand-dark);
+}
+
+.cancel-button {
+    border: 1px solid #f0c4c4;
+    background: var(--st-surface);
+    color: var(--st-danger);
+}
+
+.cancel-button:hover:not(:disabled) {
+    background: var(--st-danger-soft);
+}
+
+.cancel-button:disabled {
+    border-color: var(--st-border);
+    color: #a8b2c2;
+    cursor: not-allowed;
+}
+
+.confirm-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 12px;
+    background: var(--st-danger-soft);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--st-danger);
+}
+
+.danger-button {
+    border: none;
+    background: var(--st-danger);
+    color: #ffffff;
+}
+
+.keep-button {
+    border: 1px solid var(--st-border);
+    background: var(--st-surface);
+    color: var(--st-text);
+}
+
+/* ---------- States ---------- */
+.error-box {
+    padding: 16px 20px;
+    border: 1px solid #f3c6c6;
+    border-radius: 12px;
+    background: var(--st-danger-soft);
+    color: var(--st-danger);
+    font-size: 14px;
+}
+
+.empty {
+    padding: 48px 20px;
+    border: 1px dashed var(--st-border);
+    border-radius: var(--st-radius);
+    background: var(--st-surface);
+    text-align: center;
+}
+
+.empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--st-brand-soft);
+    color: var(--st-brand);
+    font-size: 24px;
+}
+
+.empty h3 {
+    margin: 14px 0 6px;
+    font-size: 18px;
+    color: var(--st-text);
+}
+
+.empty p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--st-muted);
+}
+
+.skeleton .sk-line {
+    height: 14px;
+    margin-bottom: 14px;
+    border-radius: 7px;
+    background: linear-gradient(90deg, #eef2f8 25%, #f8fafd 50%, #eef2f8 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite linear;
+}
+
+.sk-short {
+    width: 30%;
+}
+
+.sk-long {
+    width: 85%;
+    height: 28px;
+    margin-bottom: 0;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@media (max-width: 720px) {
+    .info {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bookings-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

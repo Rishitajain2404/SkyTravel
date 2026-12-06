@@ -1,0 +1,581 @@
+:host {
+    display: block;
+
+    --st-navy: #0b1f44;
+    --st-brand: #2563eb;
+    --st-brand-dark: #1d4ed8;
+    --st-brand-soft: #eaf1ff;
+    --st-bg: #f3f6fb;
+    --st-surface: #ffffff;
+    --st-text: #0f172a;
+    --st-muted: #64748b;
+    --st-border: #e2e8f0;
+    --st-success: #15803d;
+    --st-success-soft: #e8f7ee;
+    --st-danger: #b91c1c;
+    --st-danger-soft: #fdecec;
+    --st-radius: 16px;
+    --st-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.results {
+    width: 100%;
+}
+
+/* ---------- Header ---------- */
+.results-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.results-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--st-text);
+}
+
+.subheading {
+    margin: 5px 0 0;
+    font-size: 14px;
+    color: var(--st-muted);
+}
+
+.count-badge {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--st-brand-soft);
+    color: var(--st-brand-dark);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- Toolbar ---------- */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.toolbar-label {
+    margin-right: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--st-muted);
+}
+
+.toolbar-divider {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: var(--st-border);
+}
+
+.chip {
+    padding: 8px 15px;
+    border: 1px solid var(--st-border);
+    border-radius: 999px;
+    background: var(--st-surface);
+    color: var(--st-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.chip:hover {
+    border-color: var(--st-brand);
+}
+
+.chip-active {
+    border-color: var(--st-brand);
+    background: var(--st-brand);
+    color: #ffffff;
+}
+
+/* ---------- Flight card ---------- */
+.flight-card {
+    margin-bottom: 14px;
+    border: 1px solid var(--st-border);
+    border-radius: var(--st-radius);
+    background: var(--st-surface);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.flight-card:hover {
+    border-color: #bcd0f7;
+    box-shadow: var(--st-shadow);
+    transform: translateY(-1px);
+}
+
+.card-body {
+    display: grid;
+    grid-template-columns: 190px 1fr 190px;
+    align-items: center;
+    gap: 22px;
+    padding: 20px 22px;
+}
+
+/* Airline */
+.airline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.airline-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.airline-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--st-brand-soft);
+    color: var(--st-brand);
+    font-size: 18px;
+}
+
+.airline-text {
+    min-width: 0;
+}
+
+.airline-text h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--st-text);
+    overflow-wrap: anywhere;
+}
+
+.airline-text p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--st-muted);
+}
+
+/* Timeline */
+.timeline {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 18px;
+}
+
+.time-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.time-block.end {
+    text-align: right;
+}
+
+.time {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--st-text);
+    line-height: 1.1;
+}
+
+.next-day {
+    margin-left: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--st-danger);
+}
+
+.code {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--st-muted);
+}
+
+.path {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 90px;
+}
+
+.duration {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--st-muted);
+}
+
+.path-line {
+    position: relative;
+    width: 100%;
+    height: 2px;
+    background: var(--st-border);
+}
+
+.path-line::before,
+.path-line::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--st-border);
+}
+
+.path-line::before {
+    left: 0;
+}
+
+.path-line::after {
+    right: 0;
+}
+
+.path-plane {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%) rotate(90deg);
+    padding: 0 5px;
+    background: var(--st-surface);
+    color: var(--st-brand);
+    font-size: 14px;
+    line-height: 1;
+}
+
+.stops-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fff4de;
+    color: #b45309;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.stops-pill.nonstop {
+    background: var(--st-success-soft);
+    color: var(--st-success);
+}
+
+/* Fare */
+.fare {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding-left: 22px;
+    border-left: 1px dashed var(--st-border);
+}
+
+.tags {
+    display: flex;
+    gap: 6px;
+    min-height: 22px;
+}
+
+.tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tag-green {
+    background: var(--st-success-soft);
+    color: var(--st-success);
+}
+
+.tag-blue {
+    background: var(--st-brand-soft);
+    color: var(--st-brand-dark);
+}
+
+.fare-amount {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--st-text);
+}
+
+.fare-note {
+    font-size: 11px;
+    color: var(--st-muted);
+}
+
+.select-button {
+    margin-top: 10px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 10px;
+    background: var(--st-brand);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.select-button:hover {
+    background: var(--st-brand-dark);
+}
+
+.select-button:active {
+    transform: scale(0.97);
+}
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-top: 1px solid var(--st-border);
+    background: #f8fafd;
+    font-size: 12px;
+    color: var(--st-muted);
+}
+
+.meta-dot {
+    opacity: 0.6;
+}
+
+/* ---------- Messages ---------- */
+.message-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 24px;
+    border: 1px solid var(--st-border);
+    border-radius: var(--st-radius);
+    background: var(--st-surface);
+    color: var(--st-muted);
+}
+
+.message-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.message-card.error {
+    border-color: #f3c6c6;
+    background: var(--st-danger-soft);
+    color: var(--st-danger);
+}
+
+.message-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--st-danger);
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.message-icon.neutral {
+    background: var(--st-brand-soft);
+    color: var(--st-brand);
+}
+
+/* ---------- Skeleton loading ---------- */
+.loading-note {
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--st-muted);
+}
+
+.skeleton {
+    padding: 22px;
+}
+
+.sk-line {
+    height: 14px;
+    margin-bottom: 14px;
+    border-radius: 7px;
+    background: linear-gradient(90deg, #eef2f8 25%, #f8fafd 50%, #eef2f8 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite linear;
+}
+
+.sk-short {
+    width: 25%;
+}
+
+.sk-long {
+    width: 85%;
+    height: 26px;
+}
+
+.sk-medium {
+    width: 45%;
+    margin-bottom: 0;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+    .card-body {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .fare {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 0 0;
+        border-left: none;
+        border-top: 1px dashed var(--st-border);
+    }
+
+    .tags {
+        min-height: 0;
+    }
+
+    .fare-note {
+        display: none;
+    }
+
+    .select-button {
+        margin-top: 0;
+    }
+
+    .results-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* ---------- Flight details expansion ---------- */
+.fare-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.fare-actions .select-button {
+    margin-top: 0;
+}
+
+.details-button {
+    padding: 10px 15px;
+    border: 1px solid var(--st-border);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--st-brand-dark);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.details-button:hover {
+    border-color: var(--st-brand);
+    background: var(--st-brand-soft);
+}
+
+.airline-fallback {
+    display: none;
+}
+
+.airline-fallback.visible {
+    display: inline-flex;
+}
+
+.flight-details {
+    padding: 18px 22px 20px;
+    border-top: 1px solid var(--st-border);
+    background: #fbfdff;
+}
+
+.details-heading {
+    margin-bottom: 14px;
+    color: var(--st-navy);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.detail-label {
+    color: var(--st-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.detail-item strong {
+    color: var(--st-text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+    .fare-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .fare-actions {
+        justify-content: stretch;
+    }
+
+    .fare-actions button {
+        flex: 1;
+    }
+
+    .flight-details {
+        padding: 16px;
+    }
+}

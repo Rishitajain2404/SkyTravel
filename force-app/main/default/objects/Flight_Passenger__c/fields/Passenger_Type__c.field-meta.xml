@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Passenger_Type__c</fullName>
+    <label>Passenger Type</label>
+    <valueSet>
+    <restricted>true</restricted>
+    <valueSetDefinition>
+        <sorted>false</sorted>
+        <value>
+            <fullName>Adult</fullName>
+            <default>true</default>
+            <label>Adult</label>
+        </value>
+        <value>
+            <fullName>Child</fullName>
+            <default>false</default>
+            <label>Child</label>
+        </value>
+    </valueSetDefinition>
+</valueSet>
+    <type>Picklist</type>
+</CustomField>

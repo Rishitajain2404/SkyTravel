@@ -1,0 +1,220 @@
+<template>
+    <template if:true={showComponent}>
+        <section class="results">
+
+            <!-- HEADER -->
+            <div class="results-header">
+                <div>
+                    <h2>{heading}</h2>
+                    <template if:true={subheading}>
+                        <p class="subheading">{subheading}</p>
+                    </template>
+                </div>
+
+                <template if:true={showToolbar}>
+                    <span class="count-badge">{resultLabel}</span>
+                </template>
+            </div>
+
+            <!-- SORT + FILTER -->
+            <template if:true={showToolbar}>
+                <div class="toolbar">
+                    <span class="toolbar-label">Sort by</span>
+
+                    <template for:each={sortOptions} for:item="option">
+                        <button
+                            key={option.value}
+                            type="button"
+                            class={option.className}
+                            data-value={option.value}
+                            onclick={handleSort}>
+                            {option.label}
+                        </button>
+                    </template>
+
+                    <span class="toolbar-divider"></span>
+
+                    <button type="button" class={nonStopClass} onclick={handleToggleNonStop}>
+                        Non-stop only
+                    </button>
+                </div>
+            </template>
+
+            <!-- LOADING (skeleton cards - no full-page spinner overlay) -->
+            <template if:true={isLoading}>
+                <div class="loading-note">Finding the best flights for you…</div>
+                <template for:each={skeletons} for:item="item">
+                    <div key={item.id} class="flight-card skeleton">
+                        <div class="sk-line sk-short"></div>
+                        <div class="sk-line sk-long"></div>
+                        <div class="sk-line sk-medium"></div>
+                    </div>
+                </template>
+            </template>
+
+            <!-- ERROR -->
+            <template if:true={showError}>
+                <div class="message-card error">
+                    <span class="message-icon">!</span>
+                    <p>{errorMessage}</p>
+                </div>
+            </template>
+
+            <!-- EMPTY -->
+            <template if:true={showEmptyState}>
+                <div class="message-card">
+                    <span class="message-icon neutral">✈</span>
+                    <p>No flights found for this route and date. Try changing your search.</p>
+                </div>
+            </template>
+
+            <!-- FILTER MATCHES NOTHING -->
+            <template if:true={showNoMatches}>
+                <div class="message-card">
+                    <span class="message-icon neutral">✈</span>
+                    <p>No flights match your filter. Turn off "Non-stop only" to see all flights.</p>
+                </div>
+            </template>
+
+            <!-- FLIGHT LIST -->
+            <template if:true={showList}>
+                <template for:each={displayFlights} for:item="flight">
+                    <article key={flight.id} class="flight-card">
+
+                        <div class="card-body">
+
+                            <!-- Airline -->
+                            <div class="airline">
+                                <template if:true={flight.airlineLogo}>
+                                    <img
+                                        src={flight.airlineLogo}
+                                        alt={flight.airlineName}
+                                        class="airline-logo"
+                                        data-airline-code={flight.airlineCode}
+                                        onerror={handleLogoError} />
+                                    <span class="airline-fallback">✈</span>
+                                </template>
+                                <template if:false={flight.airlineLogo}>
+                                    <span class="airline-fallback visible">✈</span>
+                                </template>
+
+                                <div class="airline-text">
+                                    <h3>{flight.airlineName}</h3>
+                                    <p>{flight.flightNumber}</p>
+                                </div>
+                            </div>
+
+                            <!-- Timeline -->
+                            <div class="timeline">
+                                <div class="time-block">
+                                    <span class="time">{flight.departureTime}</span>
+                                    <span class="code">{flight.departureAirport}</span>
+                                </div>
+
+                                <div class="path">
+                                    <span class="duration">{flight.duration}</span>
+                                    <div class="path-line">
+                                        <span class="path-plane">✈</span>
+                                    </div>
+                                    <span class={flight.stopsClass}>{flight.stopsLabel}</span>
+                                </div>
+
+                                <div class="time-block end">
+                                    <span class="time">
+                                        {flight.arrivalTime}
+                                        <template if:true={flight.nextDayLabel}>
+                                            <sup class="next-day">{flight.nextDayLabel}</sup>
+                                        </template>
+                                    </span>
+                                    <span class="code">{flight.arrivalAirport}</span>
+                                </div>
+                            </div>
+
+                            <!-- Fare + action -->
+                            <div class="fare">
+                                <div class="tags">
+                                    <template if:true={flight.isCheapest}>
+                                        <span class="tag tag-green">Cheapest</span>
+                                    </template>
+                                    <template if:true={flight.isFastest}>
+                                        <span class="tag tag-blue">Fastest</span>
+                                    </template>
+                                </div>
+
+                                <span class="fare-amount">{flight.priceLabel}</span>
+                                <span class="fare-note">for all travellers</span>
+
+                                <div class="fare-actions">
+                                    <button
+                                        type="button"
+                                        class="details-button"
+                                        data-flight-id={flight.id}
+                                        aria-expanded={flight.isExpanded}
+                                        onclick={handleToggleDetails}>
+                                        {flight.detailsButtonLabel}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="select-button"
+                                        data-flight-id={flight.id}
+                                        onclick={handleSelect}>
+                                        {buttonLabel} →
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="card-meta">
+                            <span>{flight.departureDateLabel}</span>
+                            <span class="meta-dot">•</span>
+                            <span>{flight.departureCity} → {flight.destinationCity}</span>
+                        </div>
+
+                        <template if:true={flight.isExpanded}>
+                            <section class="flight-details" aria-label="Flight details">
+                                <div class="details-heading">Flight details</div>
+                                <div class="details-grid">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Airline</span>
+                                        <strong>{flight.airlineName}</strong>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Flight number</span>
+                                        <strong>{flight.flightNumber}</strong>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Travel date</span>
+                                        <strong>{flight.departureDateLabel}</strong>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Departure</span>
+                                        <strong>{flight.departureTime} · {flight.departureAirport}</strong>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Arrival</span>
+                                        <strong>{flight.arrivalTime} · {flight.arrivalAirport}</strong>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Total duration</span>
+                                        <strong>{flight.duration}</strong>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Stops</span>
+                                        <strong>{flight.stopsLabel}</strong>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Total fare</span>
+                                        <strong>{flight.priceLabel}</strong>
+                                    </div>
+                                </div>
+                            </section>
+                        </template>
+
+                    </article>
+                </template>
+            </template>
+
+        </section>
+    </template>
+</template>

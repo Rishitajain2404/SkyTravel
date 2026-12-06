@@ -1,0 +1,391 @@
+/* =====================================
+   DESIGN TOKENS
+   (custom properties inherit into every child component)
+===================================== */
+:host {
+    display: block;
+
+    --st-navy: #0b1f44;
+    --st-navy-2: #12306b;
+    --st-brand: #2563eb;
+    --st-brand-dark: #1d4ed8;
+    --st-brand-soft: #eaf1ff;
+    --st-accent: #f59e0b;
+    --st-bg: #f3f6fb;
+    --st-surface: #ffffff;
+    --st-text: #0f172a;
+    --st-muted: #64748b;
+    --st-border: #e2e8f0;
+    --st-success: #15803d;
+    --st-success-soft: #e8f7ee;
+    --st-danger: #b91c1c;
+    --st-danger-soft: #fdecec;
+    --st-warning: #b45309;
+    --st-warning-soft: #fff4de;
+    --st-radius: 16px;
+    --st-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+
+    font-family: "Salesforce Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--st-text);
+}
+
+.page {
+    min-height: 100vh;
+    background: var(--st-bg);
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+.is-hidden {
+    display: none;
+}
+
+/* =====================================
+   TOP BAR
+===================================== */
+.topbar {
+    background: var(--st-navy);
+    color: #ffffff;
+}
+
+.topbar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-sizing: border-box;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--st-brand);
+    font-size: 18px;
+}
+
+.topbar-nav {
+    display: flex;
+    gap: 6px;
+}
+
+.nav-button {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #c7d6f5;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.nav-button.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+/* =====================================
+   HERO
+===================================== */
+.hero {
+    position: relative;
+    padding: 56px 20px 120px;
+    color: #ffffff;
+    background:
+        radial-gradient(600px 300px at 85% 10%, rgba(59, 130, 246, 0.45), transparent 70%),
+        radial-gradient(500px 280px at 10% 110%, rgba(245, 158, 11, 0.18), transparent 70%),
+        linear-gradient(135deg, var(--st-navy) 0%, var(--st-navy-2) 100%);
+}
+
+.hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.eyebrow {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #dbe7ff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    margin: 18px 0 12px;
+    max-width: 680px;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.12;
+    font-weight: 800;
+}
+
+.hero-accent {
+    color: #fbbf24;
+}
+
+.hero p {
+    margin: 0;
+    max-width: 520px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #c7d6f5;
+}
+
+.search-overlap {
+    position: relative;
+    z-index: 2;
+    margin-top: -78px;
+}
+
+.results-wrap {
+    padding-top: 28px;
+    padding-bottom: 20px;
+}
+
+.results-anchor {
+    position: relative;
+    top: -12px;
+}
+
+/* =====================================
+   STEPPER
+===================================== */
+.stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 26px auto 6px;
+    padding: 0;
+    list-style: none;
+    max-width: 640px;
+}
+
+.stepper-item {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--st-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stepper-item + .stepper-item::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    right: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--st-border);
+    z-index: 0;
+}
+
+.stepper-item.done + .stepper-item::before,
+.stepper-item.active::before {
+    background: var(--st-brand);
+}
+
+.stepper-marker {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--st-border);
+    background: var(--st-surface);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.stepper-item.active .stepper-marker {
+    border-color: var(--st-brand);
+    background: var(--st-brand);
+    color: #ffffff;
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.15);
+}
+
+.stepper-item.done .stepper-marker {
+    border-color: var(--st-success);
+    background: var(--st-success);
+    color: #ffffff;
+}
+
+.stepper-item.active,
+.stepper-item.done {
+    color: var(--st-text);
+}
+
+/* =====================================
+   STEP PAGES
+===================================== */
+.step-page {
+    padding-top: 18px;
+    padding-bottom: 30px;
+}
+
+.step-footer {
+    margin-top: 6px;
+}
+
+.ghost-button {
+    padding: 11px 18px;
+    border: 1px solid var(--st-border);
+    border-radius: 10px;
+    background: var(--st-surface);
+    color: var(--st-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ghost-button:hover {
+    border-color: var(--st-brand);
+    color: var(--st-brand);
+}
+
+/* Outbound flight summary shown on the return step */
+.selected-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    border: 1px solid #bfe3cd;
+    border-radius: var(--st-radius);
+    background: var(--st-success-soft);
+}
+
+.selected-badge {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--st-success);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.selected-main {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+}
+
+.selected-flightno {
+    font-size: 12px;
+    color: var(--st-muted);
+}
+
+.selected-route {
+    display: flex;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.selected-arrow {
+    color: var(--st-muted);
+}
+
+.selected-date {
+    font-size: 13px;
+    color: var(--st-muted);
+}
+
+.selected-price {
+    margin-left: auto;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--st-success);
+}
+
+.link-button {
+    padding: 8px 14px;
+    border: 1px solid var(--st-success);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--st-success);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    background: var(--st-success);
+    color: #ffffff;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+.footer {
+    padding: 26px 20px 34px;
+    text-align: center;
+    color: var(--st-muted);
+    font-size: 13px;
+}
+
+.footer p {
+    margin: 0;
+}
+
+@media (max-width: 720px) {
+    .topbar-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .hero {
+        padding-top: 38px;
+    }
+
+    .selected-price {
+        margin-left: 0;
+    }
+
+    .stepper-label {
+        font-size: 11px;
+    }
+}

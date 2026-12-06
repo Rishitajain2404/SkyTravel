@@ -1,0 +1,137 @@
+<template>
+    <div class="layout">
+
+        <!-- ================= FORM ================= -->
+        <div class="main">
+
+            <div class="heading">
+                <h1>Traveller details</h1>
+                <p>Enter the details exactly as they appear on each traveller's ID.</p>
+            </div>
+
+            <template if:true={hasPassengers}>
+                <template for:each={passengers} for:item="passenger">
+                    <section key={passenger.id} class="passenger-card">
+
+                        <div class="card-head">
+                            <span class="avatar">{passenger.number}</span>
+                            <div>
+                                <h2>Traveller {passenger.number}</h2>
+                                <span class="type-pill">{passenger.passengerType}</span>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <lightning-input
+                                label="First name"
+                                value={passenger.firstName}
+                                data-passenger-id={passenger.id}
+                                data-field="firstName"
+                                onchange={handleInputChange}
+                                required>
+                            </lightning-input>
+
+                            <lightning-input
+                                label="Last name"
+                                value={passenger.lastName}
+                                data-passenger-id={passenger.id}
+                                data-field="lastName"
+                                onchange={handleInputChange}
+                                required>
+                            </lightning-input>
+
+                            <lightning-input
+                                type="email"
+                                label="Email address"
+                                value={passenger.email}
+                                data-passenger-id={passenger.id}
+                                data-field="email"
+                                onchange={handleInputChange}
+                                required>
+                            </lightning-input>
+
+                            <lightning-input
+                                type="tel"
+                                label="Phone number"
+                                value={passenger.phone}
+                                data-passenger-id={passenger.id}
+                                data-field="phone"
+                                onchange={handleInputChange}
+                                required>
+                            </lightning-input>
+
+                            <lightning-combobox
+                                label="Gender"
+                                value={passenger.gender}
+                                options={genderOptions}
+                                placeholder="Select gender"
+                                data-passenger-id={passenger.id}
+                                data-field="gender"
+                                onchange={handleInputChange}
+                                required>
+                            </lightning-combobox>
+                        </div>
+
+                    </section>
+                </template>
+            </template>
+
+            <div class="actions">
+                <button type="button" class="secondary-button" onclick={handleCancelBooking}>
+                    ← Back
+                </button>
+                <button
+                    type="button"
+                    class="primary-button"
+                    onclick={handleConfirmBooking}
+                    disabled={isLoading}>
+                    {confirmLabel}
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= SUMMARY ================= -->
+        <aside class="summary">
+            <h2>Your trip</h2>
+
+            <div class="leg">
+                <span class="leg-tag">Outbound</span>
+                <strong class="leg-airline">{outbound.airlineName}</strong>
+                <span class="leg-number">{outbound.flightNumber}</span>
+                <div class="leg-route">
+                    <span>{outbound.departureTime} · {outbound.departureAirport}</span>
+                    <span class="leg-arrow">→</span>
+                    <span>{outbound.arrivalTime} · {outbound.arrivalAirport}</span>
+                </div>
+                <span class="leg-date">{outbound.departureDateLabel}</span>
+                <span class="leg-price">{outbound.priceLabel}</span>
+            </div>
+
+            <template if:true={returnFlight}>
+                <div class="leg">
+                    <span class="leg-tag return">Return</span>
+                    <strong class="leg-airline">{returnFlight.airlineName}</strong>
+                    <span class="leg-number">{returnFlight.flightNumber}</span>
+                    <div class="leg-route">
+                        <span>{returnFlight.departureTime} · {returnFlight.departureAirport}</span>
+                        <span class="leg-arrow">→</span>
+                        <span>{returnFlight.arrivalTime} · {returnFlight.arrivalAirport}</span>
+                    </div>
+                    <span class="leg-date">{returnFlight.departureDateLabel}</span>
+                    <span class="leg-price">{returnFlight.priceLabel}</span>
+                </div>
+            </template>
+
+            <div class="meta">
+                <span>{travellerLabel}</span>
+                <span>{cabinClass}</span>
+            </div>
+
+            <div class="total">
+                <span>Total fare</span>
+                <strong>{totalLabel}</strong>
+            </div>
+        </aside>
+
+    </div>
+</template>

@@ -1,0 +1,165 @@
+<template>
+    <div class="page">
+        <div class="page-top"></div>
+
+        <!-- ============ TOP BAR ============ -->
+        <header class="topbar">
+            <div class="topbar-inner">
+                <button type="button" class="brand" onclick={handleGoHome}>
+                    <span class="brand-mark">✈</span>
+                    <span class="brand-name">SkyTravel</span>
+                </button>
+
+                <nav class="topbar-nav">
+                    <button type="button" class={searchNavClass} onclick={handleGoHome}>
+                        Search flights
+                    </button>
+                    <button type="button" class={bookingsNavClass} onclick={handleOpenMyBookings}>
+                        My bookings
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- ============ PROGRESS STEPPER ============ -->
+        <template if:true={showStepper}>
+            <div class="container">
+                <ol class="stepper">
+                    <template for:each={stepperItems} for:item="item">
+                        <li key={item.key} class={item.className}>
+                            <span class="stepper-marker">{item.marker}</span>
+                            <span class="stepper-label">{item.label}</span>
+                        </li>
+                    </template>
+                </ol>
+            </div>
+        </template>
+
+        <!-- ============ STEP 1: SEARCH + OUTBOUND RESULTS ============
+             Hidden with CSS (not removed) so the form keeps its values. -->
+        <div class={searchStepClass}>
+
+            <section class="hero">
+                <div class="hero-inner">
+                    <span class="eyebrow">Your journey starts here</span>
+                    <h1>
+                        From flight search
+                        <span class="hero-accent">to take-off.</span>
+                    </h1>
+                    <p>Compare fares, choose your flights and complete your booking with confidence — all in one place.</p>
+                </div>
+            </section>
+
+            <div class="container search-overlap">
+                <c-flight-search-form
+                    is-searching={isLoading}
+                    onsearch={handleSearchRequest}>
+                </c-flight-search-form>
+            </div>
+
+            <div class="container results-wrap">
+                <div class="results-anchor"></div>
+
+                <c-flight-results
+                    flights={flights}
+                    is-loading={isLoading}
+                    has-searched={hasSearched}
+                    error-message={errorMessage}
+                    heading={outboundHeading}
+                    subheading={outboundSubheading}
+                    button-label={outboundButtonLabel}
+                    onflightselect={handleFlightSelect}>
+                </c-flight-results>
+            </div>
+        </div>
+
+        <!-- ============ STEP 2: RETURN FLIGHT (round trip only) ============ -->
+        <template if:true={showReturnStep}>
+            <main class="container step-page">
+
+                <template if:true={selectedFlight}>
+                    <div class="selected-banner">
+                        <span class="selected-badge">✓ Outbound selected</span>
+
+                        <div class="selected-main">
+                            <strong>{selectedFlight.airlineName}</strong>
+                            <span class="selected-flightno">{selectedFlight.flightNumber}</span>
+                        </div>
+
+                        <div class="selected-route">
+                            <span>{selectedFlight.departureTime} {selectedFlight.departureAirport}</span>
+                            <span class="selected-arrow">→</span>
+                            <span>{selectedFlight.arrivalTime} {selectedFlight.arrivalAirport}</span>
+                        </div>
+
+                        <span class="selected-date">{selectedFlight.departureDateLabel}</span>
+                        <span class="selected-price">{selectedFlight.priceLabel}</span>
+
+                        <button type="button" class="link-button" onclick={handleChangeOutbound}>
+                            Change
+                        </button>
+                    </div>
+                </template>
+
+                <c-flight-results
+                    flights={returnFlights}
+                    is-loading={isReturnLoading}
+                    has-searched={hasReturnSearched}
+                    error-message={returnErrorMessage}
+                    heading="Choose your return flight"
+                    subheading={returnSubheading}
+                    button-label="Select return"
+                    onflightselect={handleReturnFlightSelect}>
+                </c-flight-results>
+
+                <div class="step-footer">
+                    <button type="button" class="ghost-button" onclick={handleChangeOutbound}>
+                        ← Back to outbound flights
+                    </button>
+                </div>
+            </main>
+        </template>
+
+        <!-- ============ STEP 3: PASSENGERS ============ -->
+        <template if:true={showPassengerStep}>
+            <main class="container step-page">
+                <c-passenger-details
+                    passengers={bookingPassengers}
+                    trip-summary={tripSummary}
+                    is-loading={isBooking}
+                    onpassengerchange={handlePassengerChange}
+                    oncancelbooking={handleBackFromPassengers}
+                    onconfirmbooking={handleConfirmBooking}>
+                </c-passenger-details>
+            </main>
+        </template>
+
+        <!-- ============ STEP 4: E-TICKET ============ -->
+        <template if:true={showTicketStep}>
+            <main class="container step-page">
+                <c-e-ticket
+                    ticket={ticketDetails}
+                    oncloseticket={handleCloseTicket}>
+                </c-e-ticket>
+            </main>
+        </template>
+
+        <!-- ============ MY BOOKINGS ============ -->
+        <template if:true={showBookingsStep}>
+            <main class="container step-page">
+                <c-my-bookings
+                    bookings={bookings}
+                    is-loading={isLoadingBookings}
+                    error-message={bookingsError}
+                    onrefreshbookings={handleRefreshBookings}
+                    onviewticket={handleViewTicket}
+                    oncancelbooking={handleCancelBooking}>
+                </c-my-bookings>
+            </main>
+        </template>
+
+        <footer class="footer">
+            <p>© 2026 SkyTravel · Your journey, our priority.</p>
+        </footer>
+    </div>
+</template>
