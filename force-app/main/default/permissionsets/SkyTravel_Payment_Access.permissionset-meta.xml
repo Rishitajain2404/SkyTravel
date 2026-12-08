@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>SkyTravel Payment Access</label>
+    <description>Access to Razorpay payment Apex classes and the checkout Visualforce page.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses>
+        <apexClass>RazorpayPaymentController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RazorpayCheckoutController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <pageAccesses>
+        <apexPage>RazorpayCheckoutPage</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+</PermissionSet>

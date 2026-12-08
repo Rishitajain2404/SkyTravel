@@ -1,3 +1,4 @@
+
 :host {
     display: block;
 
@@ -23,6 +24,7 @@
     margin: 0 auto;
 }
 
+/* HEADER */
 .bookings-header {
     display: flex;
     align-items: flex-end;
@@ -68,7 +70,7 @@
     color: var(--st-muted);
 }
 
-/* ---------- Card ---------- */
+/* BOOKING CARD */
 .booking-card {
     margin-bottom: 16px;
     padding: 22px;
@@ -78,6 +80,7 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
+/* AIRLINE HEADER */
 .card-top {
     display: flex;
     align-items: center;
@@ -117,6 +120,7 @@
     color: var(--st-muted);
 }
 
+/* STATUS */
 .status-pill {
     padding: 6px 14px;
     border-radius: 999px;
@@ -139,7 +143,7 @@
     color: var(--st-danger);
 }
 
-/* ---------- Route ---------- */
+/* ROUTE */
 .route {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -188,7 +192,7 @@
     color: var(--st-muted);
 }
 
-/* ---------- Info ---------- */
+/* BOOKING INFORMATION */
 .info {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -207,7 +211,7 @@
     color: var(--st-text);
 }
 
-/* ---------- Actions ---------- */
+/* ACTION BUTTONS */
 .actions {
     display: flex;
     flex-wrap: wrap;
@@ -254,32 +258,117 @@
     cursor: not-allowed;
 }
 
+/* PASSENGER CANCELLATION PANEL */
 .confirm-box {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 6px 6px 14px;
-    border-radius: 12px;
-    background: var(--st-danger-soft);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--st-danger);
-}
+    display: grid;
+    grid-template-columns: minmax(190px, 1fr) minmax(190px, 230px) auto;
+    align-items: end;
+    gap: 16px;
 
-.danger-button {
-    border: none;
-    background: var(--st-danger);
-    color: #ffffff;
-}
+    flex: 1 1 100%;
+    min-width: 0;
 
-.keep-button {
-    border: 1px solid var(--st-border);
-    background: var(--st-surface);
+    margin-top: 4px;
+    padding: 18px 20px;
+
+    border: 1px solid #f3d1d1;
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #fff8f7 0%,
+        #fff1f1 100%
+    );
+
     color: var(--st-text);
 }
 
-/* ---------- States ---------- */
+.confirm-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-self: center;
+}
+
+.confirm-title {
+    color: #991b1b;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.confirm-help {
+    max-width: 280px;
+    color: #7f5555;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* PASSENGER DROPDOWN */
+.passenger-select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+
+    --slds-c-input-radius-border: 9px;
+    --slds-c-input-color-border: #d8a7a7;
+    --slds-c-input-color-border-focus: #b91c1c;
+}
+
+/* CONFIRMATION BUTTONS */
+.confirm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.danger-button,
+.keep-button {
+    min-height: 40px;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.18s ease;
+}
+
+.danger-button {
+    border: 1px solid #b91c1c;
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+.danger-button:hover:not(:disabled) {
+    border-color: #991b1b;
+    background: #991b1b;
+    transform: translateY(-1px);
+}
+
+.danger-button:disabled {
+    border-color: #e5bcbc;
+    background: #e5bcbc;
+    color: #ffffff;
+    cursor: not-allowed;
+}
+
+.keep-button {
+    border: 1px solid #d8dee8;
+    background: #ffffff;
+    color: #334155;
+}
+
+.keep-button:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+
+/* ERROR */
 .error-box {
     padding: 16px 20px;
     border: 1px solid #f3c6c6;
@@ -289,6 +378,7 @@
     font-size: 14px;
 }
 
+/* EMPTY STATE */
 .empty {
     padding: 48px 20px;
     border: 1px dashed var(--st-border);
@@ -321,11 +411,17 @@
     color: var(--st-muted);
 }
 
+/* LOADING SKELETON */
 .skeleton .sk-line {
     height: 14px;
     margin-bottom: 14px;
     border-radius: 7px;
-    background: linear-gradient(90deg, #eef2f8 25%, #f8fafd 50%, #eef2f8 75%);
+    background: linear-gradient(
+        90deg,
+        #eef2f8 25%,
+        #f8fafd 50%,
+        #eef2f8 75%
+    );
     background-size: 200% 100%;
     animation: shimmer 1.2s infinite linear;
 }
@@ -350,6 +446,7 @@
     }
 }
 
+/* RESPONSIVE DESIGN */
 @media (max-width: 720px) {
     .info {
         grid-template-columns: repeat(2, 1fr);
@@ -358,5 +455,26 @@
     .bookings-header {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .confirm-box {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .confirm-help {
+        max-width: none;
+    }
+
+    .confirm-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .confirm-actions button {
+        width: 100%;
+        white-space: normal;
     }
 }

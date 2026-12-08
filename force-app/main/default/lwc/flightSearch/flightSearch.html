@@ -2,7 +2,7 @@
     <div class="page">
         <div class="page-top"></div>
 
-        <!-- ============ TOP BAR ============ -->
+        <!-- TOP BAR -->
         <header class="topbar">
             <div class="topbar-inner">
                 <button type="button" class="brand" onclick={handleGoHome}>
@@ -21,7 +21,7 @@
             </div>
         </header>
 
-        <!-- ============ PROGRESS STEPPER ============ -->
+        <!-- PROGRESS STEPPER -->
         <template if:true={showStepper}>
             <div class="container">
                 <ol class="stepper">
@@ -35,10 +35,8 @@
             </div>
         </template>
 
-        <!-- ============ STEP 1: SEARCH + OUTBOUND RESULTS ============
-             Hidden with CSS (not removed) so the form keeps its values. -->
+        <!-- STEP 1: FLIGHT SEARCH -->
         <div class={searchStepClass}>
-
             <section class="hero">
                 <div class="hero-inner">
                     <span class="eyebrow">Your journey starts here</span>
@@ -59,7 +57,6 @@
 
             <div class="container results-wrap">
                 <div class="results-anchor"></div>
-
                 <c-flight-results
                     flights={flights}
                     is-loading={isLoading}
@@ -73,28 +70,23 @@
             </div>
         </div>
 
-        <!-- ============ STEP 2: RETURN FLIGHT (round trip only) ============ -->
+        <!-- STEP 2: RETURN FLIGHT -->
         <template if:true={showReturnStep}>
             <main class="container step-page">
-
                 <template if:true={selectedFlight}>
                     <div class="selected-banner">
                         <span class="selected-badge">✓ Outbound selected</span>
-
                         <div class="selected-main">
                             <strong>{selectedFlight.airlineName}</strong>
                             <span class="selected-flightno">{selectedFlight.flightNumber}</span>
                         </div>
-
                         <div class="selected-route">
                             <span>{selectedFlight.departureTime} {selectedFlight.departureAirport}</span>
                             <span class="selected-arrow">→</span>
                             <span>{selectedFlight.arrivalTime} {selectedFlight.arrivalAirport}</span>
                         </div>
-
                         <span class="selected-date">{selectedFlight.departureDateLabel}</span>
                         <span class="selected-price">{selectedFlight.priceLabel}</span>
-
                         <button type="button" class="link-button" onclick={handleChangeOutbound}>
                             Change
                         </button>
@@ -120,7 +112,7 @@
             </main>
         </template>
 
-        <!-- ============ STEP 3: PASSENGERS ============ -->
+        <!-- STEP 3: PASSENGERS -->
         <template if:true={showPassengerStep}>
             <main class="container step-page">
                 <c-passenger-details
@@ -134,7 +126,139 @@
             </main>
         </template>
 
-        <!-- ============ STEP 4: E-TICKET ============ -->
+        <!-- STEP 4: PAYMENT REVIEW -->
+        <template if:true={showPaymentStep}>
+            <main class="container step-page">
+                <section class="pay-page">
+                    <header class="pay-header">
+                        <span class="pay-eyebrow">Step 4 of 4 · One last step</span>
+                        <h1>Review &amp; pay</h1>
+                        <p>Check your trip and passenger details, then pay securely to confirm your booking.</p>
+                    </header>
+
+                    <div class="pay-layout">
+                        <!-- LEFT: trip + passengers -->
+                        <div class="pay-main">
+                            <div class="pay-card">
+                                <h2 class="pay-card-title"><span class="pay-icon">✈</span> Flight summary</h2>
+
+                                <template if:true={selectedFlight}>
+                                    <div class="pay-flight">
+                                        <div class="pay-flight-top">
+                                            <span class="pay-tag pay-tag-out">Outbound</span>
+                                            <span class="pay-flight-meta">{selectedFlight.airlineName} · {selectedFlight.flightNumber}</span>
+                                        </div>
+                                        <div class="pay-route">
+                                            <div class="pay-airport">{selectedFlight.departureAirport}</div>
+                                            <div class="pay-route-line"><span class="pay-plane">✈</span></div>
+                                            <div class="pay-airport pay-airport-end">{selectedFlight.arrivalAirport}</div>
+                                        </div>
+                                        <div class="pay-flight-bottom">
+                                            <span>{selectedFlight.departureDateLabel}</span>
+                                            <strong>{selectedFlight.priceLabel} <small>per person</small></strong>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <template if:true={selectedReturnFlight}>
+                                    <div class="pay-flight">
+                                        <div class="pay-flight-top">
+                                            <span class="pay-tag pay-tag-ret">Return</span>
+                                            <span class="pay-flight-meta">{selectedReturnFlight.airlineName} · {selectedReturnFlight.flightNumber}</span>
+                                        </div>
+                                        <div class="pay-route">
+                                            <div class="pay-airport">{selectedReturnFlight.departureAirport}</div>
+                                            <div class="pay-route-line"><span class="pay-plane">✈</span></div>
+                                            <div class="pay-airport pay-airport-end">{selectedReturnFlight.arrivalAirport}</div>
+                                        </div>
+                                        <div class="pay-flight-bottom">
+                                            <span>{selectedReturnFlight.departureDateLabel}</span>
+                                            <strong>{selectedReturnFlight.priceLabel} <small>per person</small></strong>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div class="pay-card">
+                                <h2 class="pay-card-title"><span class="pay-icon">👤</span> Passengers
+                                    <span class="pay-count">{bookingPassengers.length}</span>
+                                </h2>
+                                <template for:each={bookingPassengers} for:item="passenger">
+                                    <div key={passenger.id} class="pay-passenger">
+                                        <span class="pay-avatar">👤</span>
+                                        <div class="pay-passenger-info">
+                                            <strong>{passenger.firstName} {passenger.lastName}</strong>
+                                            <span>{passenger.email}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: fare + pay -->
+                        <aside class="pay-side">
+                            <div class="pay-card pay-fare-card">
+                                <h2 class="pay-card-title">Fare summary</h2>
+                                <div class="pay-fare-row">
+                                    <span>Outbound fare</span>
+                                    <span>{outboundFareLabel}</span>
+                                </div>
+                                <template if:true={selectedReturnFlight}>
+                                    <div class="pay-fare-row">
+                                        <span>Return fare</span>
+                                        <span>{returnFareLabel}</span>
+                                    </div>
+                                </template>
+                                <div class="pay-fare-row pay-fare-note">
+                                    <span>Travellers paying</span>
+                                    <span>{payablePassengerCount}</span>
+                                </div>
+                                <div class="pay-total">
+                                    <span>Total payable</span>
+                                    <strong>{totalFareLabel}</strong>
+                                </div>
+
+                                <template if:true={isAwaitingPayment}>
+                                    <div class="pay-waiting">
+                                        <div class="pay-spinner"></div>
+                                        <div>
+                                            <strong>Complete the payment in the secure window</strong>
+                                            <p>We will confirm it here automatically.</p>
+                                            <div class="pay-waiting-actions">
+                                                <button type="button" class="pay-link" onclick={handleReopenPaymentWindow}>Show window</button>
+                                                <button type="button" class="pay-link" onclick={handleStopWaiting}>I closed it</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <button
+                                    type="button"
+                                    class="pay-btn-primary"
+                                    onclick={handleProceedToPayment}
+                                    disabled={isPayDisabled}>
+                                    {payButtonLabel}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="pay-btn-ghost"
+                                    onclick={handleBackToPassengers}
+                                    disabled={isPayDisabled}>
+                                    ← Back to passengers
+                                </button>
+
+                                <ul class="pay-trust">
+                                    <li>🔒 Secured by Razorpay</li>
+                                    <li>UPI · Cards · Netbanking · Wallets</li>
+                                </ul>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+            </main>
+        </template>
+
+        <!-- STEP 5: E-TICKET -->
         <template if:true={showTicketStep}>
             <main class="container step-page">
                 <c-e-ticket
@@ -144,7 +268,7 @@
             </main>
         </template>
 
-        <!-- ============ MY BOOKINGS ============ -->
+        <!-- MY BOOKINGS -->
         <template if:true={showBookingsStep}>
             <main class="container step-page">
                 <c-my-bookings
@@ -153,7 +277,8 @@
                     error-message={bookingsError}
                     onrefreshbookings={handleRefreshBookings}
                     onviewticket={handleViewTicket}
-                    oncancelbooking={handleCancelBooking}>
+                    oncancelbooking={handleCancelBooking}
+                    oncompletepayment={handleCompletePayment}>
                 </c-my-bookings>
             </main>
         </template>

@@ -1,3 +1,4 @@
+
 <template>
     <section class="bookings">
 
@@ -31,7 +32,7 @@
             <div class="error-box">{errorMessage}</div>
         </template>
 
-        <!-- LIST -->
+        <!-- BOOKINGS LIST -->
         <template if:true={hasBookings}>
             <template if:false={isLoading}>
                 <div class="count">{bookingCountLabel}</div>
@@ -39,6 +40,7 @@
                 <template for:each={displayBookings} for:item="booking">
                     <article key={booking.Id} class="booking-card">
 
+                        <!-- AIRLINE HEADER -->
                         <div class="card-top">
                             <div class="airline">
                                 <span class="airline-icon">✈</span>
@@ -48,9 +50,12 @@
                                 </div>
                             </div>
 
-                            <span class={booking.statusClass}>{booking.statusLabel}</span>
+                            <span class={booking.statusClass}>
+                                {booking.statusLabel}
+                            </span>
                         </div>
 
+                        <!-- OUTBOUND ROUTE -->
                         <div class="route">
                             <div class="point">
                                 <span class="label">Outbound · from</span>
@@ -67,6 +72,7 @@
                             </div>
                         </div>
 
+                        <!-- RETURN ROUTE -->
                         <template if:true={booking.isRoundTrip}>
                             <div class="route return-route">
                                 <div class="point">
@@ -85,26 +91,32 @@
                             </div>
                         </template>
 
+                        <!-- BOOKING INFORMATION -->
                         <div class="info">
                             <div>
                                 <span class="label">Trip</span>
                                 <strong>{booking.Trip_Type__c}</strong>
                             </div>
+
                             <div>
                                 <span class="label">Class</span>
                                 <strong>{booking.Cabin_Class__c}</strong>
                             </div>
+
                             <div>
                                 <span class="label">Travellers</span>
                                 <strong>{booking.Total_Passengers__c}</strong>
                             </div>
+
                             <div>
                                 <span class="label">Total fare</span>
                                 <strong>{booking.totalLabel}</strong>
                             </div>
                         </div>
 
+                        <!-- ACTIONS -->
                         <div class="actions">
+
                             <button
                                 type="button"
                                 class="view-button"
@@ -124,29 +136,59 @@
                                 </button>
                             </template>
 
+                            <!-- PASSENGER CANCELLATION -->
                             <template if:true={booking.isConfirming}>
                                 <div class="confirm-box">
-                                    <span>Cancel this booking?</span>
-                                    <button
-                                        type="button"
-                                        class="danger-button"
-                                        data-id={booking.Id}
-                                        onclick={handleConfirmCancel}>
-                                        Yes, cancel
-                                    </button>
-                                    <button type="button" class="keep-button" onclick={handleKeepBooking}>
-                                        Keep
-                                    </button>
+
+                                    <div class="confirm-copy">
+                                        <span class="confirm-title">
+                                            Cancel a passenger
+                                        </span>
+
+                                        <span class="confirm-help">
+                                            Choose the passenger you want to remove from this booking.
+                                        </span>
+                                    </div>
+
+                                    <lightning-combobox
+                                        class="passenger-select"
+                                        label="Passenger"
+                                        options={booking.passengerOptions}
+                                        value={selectedPassengerId}
+                                        placeholder="Select passenger"
+                                        onchange={handlePassengerSelect}
+                                        required>
+                                    </lightning-combobox>
+
+                                    <div class="confirm-actions">
+
+                                        <button
+                                            type="button"
+                                            class="danger-button"
+                                            data-id={booking.Id}
+                                            onclick={handleConfirmCancel}
+                                            disabled={booking.noPassengerOptions}>
+                                            Cancel passenger
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="keep-button"
+                                            onclick={handleKeepBooking}>
+                                            Keep booking
+                                        </button>
+
+                                    </div>
                                 </div>
                             </template>
-                        </div>
 
+                        </div>
                     </article>
                 </template>
             </template>
         </template>
 
-        <!-- EMPTY -->
+        <!-- EMPTY STATE -->
         <template if:true={showEmptyState}>
             <div class="empty">
                 <span class="empty-icon">✈</span>

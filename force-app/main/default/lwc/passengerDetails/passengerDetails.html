@@ -41,6 +41,17 @@
                             </lightning-input>
 
                             <lightning-input
+                                type="date"
+                                label="Date of birth"
+                                value={passenger.dateOfBirth}
+                                max={today}
+                                data-passenger-id={passenger.id}
+                                data-field="dateOfBirth"
+                                onchange={handleInputChange}
+                                required>
+                            </lightning-input>
+
+                            <lightning-input
                                 type="email"
                                 label="Email address"
                                 value={passenger.email}

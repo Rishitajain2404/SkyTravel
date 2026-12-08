@@ -7,6 +7,8 @@ export default class PassengerDetails extends LightningElement {
     @api tripSummary = null;
     @api isLoading = false;
 
+    get today() { return new Date().toISOString().slice(0, 10); }
+
     genderOptions = [
         { label: 'Male', value: 'Male' },
         { label: 'Female', value: 'Female' },

@@ -1,7 +1,7 @@
 /* =====================================
-   DESIGN TOKENS
-   (custom properties inherit into every child component)
+   SKYTRAVEL — DESIGN TOKENS
 ===================================== */
+
 :host {
     display: block;
 
@@ -27,7 +27,18 @@
 
     font-family: "Salesforce Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     color: var(--st-text);
+    box-sizing: border-box;
 }
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* =====================================
+   PAGE & CONTAINER
+===================================== */
 
 .page {
     min-height: 100vh;
@@ -48,6 +59,7 @@
 /* =====================================
    TOP BAR
 ===================================== */
+
 .topbar {
     background: var(--st-navy);
     color: #ffffff;
@@ -61,7 +73,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    box-sizing: border-box;
 }
 
 .brand {
@@ -73,6 +84,7 @@
     background: transparent;
     color: #ffffff;
     cursor: pointer;
+    font-family: inherit;
     font-size: 20px;
     font-weight: 800;
     letter-spacing: 0.2px;
@@ -91,6 +103,7 @@
 
 .topbar-nav {
     display: flex;
+    align-items: center;
     gap: 6px;
 }
 
@@ -100,6 +113,7 @@
     border-radius: 999px;
     background: transparent;
     color: #c7d6f5;
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -117,16 +131,29 @@
 }
 
 /* =====================================
-   HERO
+   HERO SECTION
 ===================================== */
+
 .hero {
     position: relative;
     padding: 56px 20px 120px;
     color: #ffffff;
     background:
-        radial-gradient(600px 300px at 85% 10%, rgba(59, 130, 246, 0.45), transparent 70%),
-        radial-gradient(500px 280px at 10% 110%, rgba(245, 158, 11, 0.18), transparent 70%),
-        linear-gradient(135deg, var(--st-navy) 0%, var(--st-navy-2) 100%);
+        radial-gradient(
+            600px 300px at 85% 10%,
+            rgba(59, 130, 246, 0.45),
+            transparent 70%
+        ),
+        radial-gradient(
+            500px 280px at 10% 110%,
+            rgba(245, 158, 11, 0.18),
+            transparent 70%
+        ),
+        linear-gradient(
+            135deg,
+            var(--st-navy) 0%,
+            var(--st-navy-2) 100%
+        );
 }
 
 .hero-inner {
@@ -183,8 +210,9 @@
 }
 
 /* =====================================
-   STEPPER
+   BOOKING STEPPER
 ===================================== */
+
 .stepper {
     display: flex;
     align-items: center;
@@ -260,6 +288,7 @@
 /* =====================================
    STEP PAGES
 ===================================== */
+
 .step-page {
     padding-top: 18px;
     padding-bottom: 30px;
@@ -275,9 +304,11 @@
     border-radius: 10px;
     background: var(--st-surface);
     color: var(--st-text);
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .ghost-button:hover {
@@ -285,7 +316,10 @@
     color: var(--st-brand);
 }
 
-/* Outbound flight summary shown on the return step */
+/* =====================================
+   SELECTED OUTBOUND FLIGHT
+===================================== */
+
 .selected-banner {
     display: flex;
     flex-wrap: wrap;
@@ -347,6 +381,7 @@
     border-radius: 8px;
     background: transparent;
     color: var(--st-success);
+    font-family: inherit;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
@@ -358,8 +393,163 @@
 }
 
 /* =====================================
+   REVIEW & PAY PAGE
+===================================== */
+
+.pay-page { width: 100%; max-width: 1040px; margin: 0 auto; padding: 28px 16px 48px; }
+
+.pay-header { margin-bottom: 24px; }
+.pay-eyebrow {
+    display: inline-block; padding: 5px 12px; border-radius: 999px;
+    background: var(--st-brand-soft); color: var(--st-brand-dark);
+    font-size: 12px; font-weight: 700; letter-spacing: .3px;
+}
+.pay-header h1 { margin: 12px 0 6px; font-size: 32px; font-weight: 800; color: var(--st-navy); line-height: 1.2; }
+.pay-header p { margin: 0; color: var(--st-muted); font-size: 15px; line-height: 1.6; }
+
+.pay-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+.pay-main { min-width: 0; }
+
+.pay-card {
+    background: var(--st-surface); border: 1px solid var(--st-border);
+    border-radius: 18px; padding: 22px; margin-bottom: 18px;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, .05);
+}
+.pay-card-title {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 18px; font-size: 18px; font-weight: 750; color: var(--st-navy);
+}
+.pay-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 10px;
+    background: var(--st-brand-soft); color: var(--st-brand); font-size: 15px;
+}
+.pay-count {
+    margin-left: auto; min-width: 26px; padding: 2px 9px; border-radius: 999px;
+    background: var(--st-brand-soft); color: var(--st-brand-dark);
+    font-size: 13px; font-weight: 700; text-align: center;
+}
+
+/* flight block */
+.pay-flight {
+    padding: 18px; margin-bottom: 14px; border-radius: 14px;
+    background: linear-gradient(135deg, #f7faff 0%, #eef4ff 100%);
+    border: 1px solid #dfe9fb;
+}
+.pay-flight:last-child { margin-bottom: 0; }
+.pay-flight-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.pay-tag {
+    padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    letter-spacing: .6px; text-transform: uppercase;
+}
+.pay-tag-out { background: var(--st-brand); color: #fff; }
+.pay-tag-ret { background: var(--st-accent); color: #3b2300; }
+.pay-flight-meta { color: var(--st-muted); font-size: 13px; font-weight: 600; }
+
+.pay-route { display: flex; align-items: center; gap: 14px; }
+.pay-airport { font-size: 17px; font-weight: 800; color: var(--st-navy); flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pay-airport-end { text-align: right; }
+.pay-route-line {
+    flex: 1 1 60px; position: relative; height: 2px; min-width: 40px;
+    background: repeating-linear-gradient(90deg, #9db8ee 0 6px, transparent 6px 12px);
+}
+.pay-plane {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: #f2f7ff; padding: 0 6px; color: var(--st-brand); font-size: 16px;
+}
+.pay-flight-bottom {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-top: 14px; padding-top: 12px; border-top: 1px dashed #c9d9f5;
+    color: var(--st-muted); font-size: 13px;
+}
+.pay-flight-bottom strong { color: var(--st-navy); font-size: 16px; }
+.pay-flight-bottom small { color: var(--st-muted); font-weight: 500; font-size: 12px; }
+
+/* passengers */
+.pay-passenger {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px;
+    border: 1px solid #edf0f6; border-radius: 12px; background: #fbfcff;
+}
+.pay-passenger:last-child { margin-bottom: 0; }
+.pay-avatar {
+    flex: 0 0 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--st-brand-soft); font-size: 17px;
+}
+.pay-passenger-info { display: flex; flex-direction: column; min-width: 0; }
+.pay-passenger-info strong { color: var(--st-text); font-size: 15px; }
+.pay-passenger-info span { color: var(--st-muted); font-size: 13px; overflow-wrap: anywhere; }
+
+/* fare + CTA */
+.pay-side { position: sticky; top: 16px; }
+.pay-fare-card { margin-bottom: 0; }
+.pay-fare-row {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 10px 0; color: var(--st-text); font-size: 14px;
+    border-bottom: 1px solid var(--st-border);
+}
+.pay-fare-row span:last-child { font-weight: 700; }
+.pay-fare-note { color: var(--st-muted); }
+.pay-fare-note span:last-child { font-weight: 600; }
+.pay-total {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin: 16px 0 18px; padding: 14px 16px; border-radius: 12px;
+    background: var(--st-navy); color: #fff;
+}
+.pay-total span { font-size: 14px; opacity: .85; }
+.pay-total strong { font-size: 22px; font-weight: 800; }
+
+.pay-btn-primary {
+    width: 100%; padding: 15px 18px; border: 0; border-radius: 12px; cursor: pointer;
+    font-size: 16px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--st-brand) 0%, var(--st-brand-dark) 100%);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .28);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.pay-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 26px rgba(37, 99, 235, .34); }
+.pay-btn-ghost {
+    width: 100%; margin-top: 10px; padding: 12px 16px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--st-border); background: #fff; color: var(--st-muted);
+    font-size: 14px; font-weight: 700;
+}
+.pay-btn-ghost:hover:not(:disabled) { border-color: var(--st-brand); color: var(--st-brand); }
+.pay-btn-primary:disabled, .pay-btn-ghost:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; transform: none; }
+
+.pay-trust {
+    list-style: none; margin: 16px 0 0; padding: 14px 0 0;
+    border-top: 1px solid var(--st-border); text-align: center;
+    color: var(--st-muted); font-size: 12px; line-height: 1.9;
+}
+
+.pay-waiting {
+    display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px;
+    padding: 14px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe;
+    color: #1e3a8a; font-size: 13px;
+}
+.pay-waiting p { margin: 2px 0 0; color: #475569; font-size: 12px; }
+.pay-waiting-actions { display: flex; gap: 14px; margin-top: 8px; }
+.pay-link { background: none; border: 0; padding: 0; color: #2563eb; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.pay-spinner {
+    flex: 0 0 22px; height: 22px; margin-top: 2px; border-radius: 50%;
+    border: 3px solid #bfdbfe; border-top-color: #2563eb; animation: pay-spin .9s linear infinite;
+}
+@keyframes pay-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 860px) {
+    .pay-layout { grid-template-columns: 1fr; }
+    .pay-side { position: static; }
+    .pay-header h1 { font-size: 26px; }
+}
+@media (max-width: 480px) {
+    .pay-card { padding: 16px; }
+    .pay-airport { font-size: 15px; }
+    .pay-route { gap: 8px; }
+}
+
+/* =====================================
    FOOTER
 ===================================== */
+
 .footer {
     padding: 26px 20px 34px;
     text-align: center;
@@ -370,6 +560,10 @@
 .footer p {
     margin: 0;
 }
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
 
 @media (max-width: 720px) {
     .topbar-inner {
@@ -387,5 +581,113 @@
 
     .stepper-label {
         font-size: 11px;
+    }
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 640px) {
+    .container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .payment-review {
+        padding: 24px 14px 32px;
+    }
+
+    .payment-review-header {
+        margin-bottom: 20px;
+    }
+
+    .payment-review-header h1 {
+        font-size: 25px;
+    }
+
+    .payment-review-header > p:last-child {
+        font-size: 14px;
+    }
+
+    .payment-review .payment-card {
+        padding: 18px;
+        margin-bottom: 15px;
+        border-radius: 14px;
+    }
+
+    .payment-flight-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .payment-passenger {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+        padding: 14px;
+    }
+
+    .payment-passenger > .payment-muted {
+        text-align: left;
+    }
+
+    .payment-review .fare-row {
+        font-size: 14px;
+        gap: 10px;
+    }
+
+    .payment-review .fare-total {
+        font-size: 17px;
+    }
+
+    .payment-review .fare-total > span:last-child {
+        font-size: 22px;
+    }
+
+    .payment-actions {
+        flex-direction: column-reverse;
+        gap: 12px;
+    }
+
+    .payment-actions button {
+        width: 100%;
+    }
+
+    .footer {
+        padding: 22px 14px 28px;
+    }
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 380px) {
+    .payment-review {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .payment-review .payment-card {
+        padding: 14px;
+    }
+
+    .payment-review .fare-row {
+        font-size: 13px;
+    }
+
+    .payment-review .fare-total > span:last-child {
+        font-size: 20px;
+    }
+
+    .stepper-item {
+        font-size: 10px;
+    }
+
+    .stepper-marker {
+        width: 29px;
+        height: 29px;
     }
 }

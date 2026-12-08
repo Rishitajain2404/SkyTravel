@@ -1,0 +1,151 @@
+<apex:page controller="RazorpayCheckoutController" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>SkyTravel · Secure payment</title>
+    <style>
+        html, body { margin: 0; height: 100%; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f1f5fb; color: #0f172a; }
+        .wrap { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .card { width: 100%; max-width: 380px; background: #fff; border-radius: 18px; padding: 32px 26px; text-align: center; box-shadow: 0 14px 40px rgba(15,23,42,.12); }
+        .logo { font-size: 20px; font-weight: 800; color: #1d4ed8; margin-bottom: 18px; }
+        .spinner { width: 42px; height: 42px; margin: 0 auto 18px; border: 4px solid #dbe7ff; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.9s linear infinite; }
+        .ok .spinner, .bad .spinner { display: none; }
+        .icon { display: none; font-size: 44px; margin-bottom: 10px; }
+        .ok .icon-ok { display: block; }
+        .bad .icon-bad { display: block; }
+        h1 { font-size: 18px; margin: 0 0 8px; }
+        p { margin: 0; color: #64748b; font-size: 14px; line-height: 1.6; }
+        button { margin-top: 20px; padding: 12px 22px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; display: none; }
+        button.show { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="cfg" data-remote="{!$RemoteAction.RazorpayCheckoutController.verifyPaymentRemote}" style="display:none"></div>
+
+    <div class="wrap">
+        <div class="card" id="card">
+            <div class="logo">✈ SkyTravel</div>
+            <div class="spinner"></div>
+            <div class="icon icon-ok">✅</div>
+            <div class="icon icon-bad">⚠️</div>
+            <h1 id="title">Opening secure checkout…</h1>
+            <p id="msg">Please do not close this window.</p>
+            <button id="retry" type="button">Open payment window</button>
+        </div>
+    </div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+    //<![CDATA[
+    (function () {
+        var params = new URLSearchParams(window.location.search);
+        var paymentRecordId = params.get('payment');
+        var openerOrigin = params.get('origin');
+        var finished = false;
+        var rzp = null;
+
+        function ui(state, title, msg) {
+            document.getElementById('card').className = 'card ' + (state || '');
+            document.getElementById('title').textContent = title;
+            document.getElementById('msg').textContent = msg;
+        }
+
+        function notify(type, message) {
+            try {
+                if (window.opener && !window.opener.closed && openerOrigin) {
+                    window.opener.postMessage(
+                        { source: 'skytravel-razorpay', type: type, message: message || '' },
+                        openerOrigin
+                    );
+                }
+            } catch (e) { /* the LWC also polls the server, so this is optional */ }
+        }
+
+        function closeSoon(ms) {
+            setTimeout(function () { window.close(); }, ms);
+        }
+
+        function verify(resp) {
+            ui('', 'Verifying payment…', 'Confirming with Razorpay. Please wait.');
+            var action = document.getElementById('cfg').getAttribute('data-remote');
+
+            Visualforce.remoting.Manager.invokeAction(
+                action,
+                paymentRecordId,
+                resp.razorpay_payment_id,
+                resp.razorpay_order_id,
+                function (result, event) {
+                    if (event.status && result && result.success) {
+                        finished = true;
+                        ui('ok', 'Payment successful', 'Your booking is confirmed. This window will close automatically.');
+                        notify('success');
+                        closeSoon(1500);
+                    } else {
+                        var m = (result && result.message) || event.message || 'Payment could not be verified.';
+                        ui('bad', 'Verification pending', m + ' Check My Bookings before retrying.');
+                        notify('error', m);
+                        closeSoon(4000);
+                    }
+                },
+                { escape: false, timeout: 60000 }
+            );
+        }
+
+        function start() {
+            if (typeof window.Razorpay !== 'function') {
+                ui('bad', 'Checkout unavailable', 'Razorpay could not be loaded. Make sure checkout.razorpay.com is an active Trusted URL, then close this window and retry.');
+                notify('error', 'Razorpay script not loaded');
+                return;
+            }
+            if (!paymentRecordId || !params.get('order') || !params.get('key')) {
+                ui('bad', 'Missing payment details', 'Close this window and try again from SkyTravel.');
+                return;
+            }
+
+            ui('', 'Opening secure checkout…', 'Please do not close this window.');
+
+            rzp = new window.Razorpay({
+                key: params.get('key'),
+                order_id: params.get('order'),
+                amount: params.get('amount'),
+                currency: params.get('currency') || 'INR',
+                name: 'SkyTravel',
+                description: 'Flight booking payment',
+                prefill: {
+                    name: params.get('name') || '',
+                    email: params.get('email') || '',
+                    contact: params.get('contact') || ''
+                },
+                theme: { color: '#2563eb' },
+                handler: verify,
+                modal: {
+                    ondismiss: function () {
+                        if (finished) { return; }
+                        ui('bad', 'Payment cancelled', 'Your booking is saved as Pending. You can retry from SkyTravel.');
+                        notify('cancelled');
+                        closeSoon(1200);
+                    }
+                }
+            });
+
+            rzp.on('payment.failed', function (r) {
+                var m = (r && r.error && r.error.description) || 'Payment failed.';
+                notify('failed', m);
+            });
+
+            rzp.open();
+        }
+
+        var retry = document.getElementById('retry');
+        retry.addEventListener('click', start);
+
+        if (document.readyState === 'complete') { start(); }
+        else { window.addEventListener('load', start); }
+    })();
+    //]]>
+    </script>
+</body>
+</html>
+</apex:page>
