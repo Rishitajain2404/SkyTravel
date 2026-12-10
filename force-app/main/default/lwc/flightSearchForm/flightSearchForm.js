@@ -1,8 +1,10 @@
 import { LightningElement, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import searchAirportSuggestions from '@salesforce/apex/FlightSearchController.searchAirportSuggestions';
+import { CHILD_MAX_AGE, MAX_SEATED } from 'c/passengerRules';
 
-const MAX_TRAVELLERS = 9;
+
+const MAX_TRAVELLERS = MAX_SEATED;
 
 const CABIN_CLASSES = [
     { value: 'Economy', label: 'Economy' },
@@ -37,6 +39,7 @@ export default class FlightSearchForm extends LightningElement {
 
     adults = 1;
     children = 0;
+    infants = 0;
 
     cabinClass = 'Economy';
 
@@ -87,8 +90,41 @@ export default class FlightSearchForm extends LightningElement {
         return this.adults + this.children;
     }
 
+    get adultHint() {
+        return `Age ${CHILD_MAX_AGE + 1}+`;
+    }
+
+    get childHint() {
+        return `Age 2–${CHILD_MAX_AGE}`;
+    }
+
+    get infantHint() {
+        return 'Under 2 · on lap';
+    }
+
+    get infantMinusDisabled() {
+        return this.infants <= 0;
+    }
+
+    // Each infant needs its own adult
+    get infantPlusDisabled() {
+        return this.infants >= this.adults;
+    }
+
+    // An adult cannot be removed if that would leave more infants than adults
     get adultsMinusDisabled() {
-        return this.adults <= 1;
+        return this.adults <= 1 || this.adults <= this.infants;
+    }
+
+    get travellerSummary() {
+        const parts = [`${this.adults} adult${this.adults > 1 ? 's' : ''}`];
+        if (this.children) {
+            parts.push(`${this.children} child${this.children > 1 ? 'ren' : ''}`);
+        }
+        if (this.infants) {
+            parts.push(`${this.infants} infant${this.infants > 1 ? 's' : ''}`);
+        }
+        return parts.join(' · ');
     }
 
     get childrenMinusDisabled() {
@@ -274,19 +310,46 @@ export default class FlightSearchForm extends LightningElement {
 
     handleIncrease(event) {
         if (this.plusDisabled) {
-            this.showToast('Limit reached', 'Maximum 9 travellers per booking.', 'warning');
+            this.showToast('Limit reached', 'Maximum 9 adults and children per booking (infants are extra).', 'warning');
             return;
         }
 
-        if (event.currentTarget.dataset.field === 'adults') {
+        const field = event.currentTarget.dataset.field;
+        if (field === 'adults') {
             this.adults += 1;
         } else {
             this.children += 1;
         }
     }
 
+    handleIncreaseInfant() {
+        if (this.infantPlusDisabled) {
+            this.showToast(
+                'One infant per adult',
+                'Each infant must travel with an adult. Add another adult to add more infants.',
+                'warning'
+            );
+            return;
+        }
+        this.infants += 1;
+    }
+
+    handleDecreaseInfant() {
+        this.infants = Math.max(0, this.infants - 1);
+    }
+
     handleDecrease(event) {
         if (event.currentTarget.dataset.field === 'adults') {
+            if (this.adultsMinusDisabled) {
+                this.showToast(
+                    'Adult required',
+                    this.adults <= 1
+                        ? 'At least one adult must travel with children or infants.'
+                        : 'Remove an infant first - each infant needs its own adult.',
+                    'warning'
+                );
+                return;
+            }
             this.adults = Math.max(1, this.adults - 1);
         } else {
             this.children = Math.max(0, this.children - 1);
@@ -364,6 +427,29 @@ export default class FlightSearchForm extends LightningElement {
             }
         }
 
+        if (this.adults < 1) {
+            this.showToast('Adult required', 'At least one adult must travel.', 'warning');
+            return;
+        }
+
+        if (this.infants > this.adults) {
+            this.showToast(
+                'Too many infants',
+                'Each infant must travel with an adult.',
+                'warning'
+            );
+            return;
+        }
+
+        if (this.totalTravellers > MAX_TRAVELLERS) {
+            this.showToast(
+                'Too many travellers',
+                `Maximum ${MAX_TRAVELLERS} adults and children per booking.`,
+                'warning'
+            );
+            return;
+        }
+
         this.dispatchEvent(
             new CustomEvent('search', {
                 detail: {
@@ -376,6 +462,7 @@ export default class FlightSearchForm extends LightningElement {
                     tripType: this.tripType,
                     adults: this.adults,
                     children: this.children,
+                    infants: this.infants,
                     cabinClass: this.cabinClass,
                     currencyCode: 'INR'
                 }

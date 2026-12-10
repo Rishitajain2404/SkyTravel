@@ -23,6 +23,9 @@ public class FlightSearchRequest {
     public Integer children { get; set; }
 
     @AuraEnabled
+    public Integer infants { get; set; }
+
+    @AuraEnabled
     public String cabinClass { get; set; }
 
     @AuraEnabled
@@ -31,6 +34,7 @@ public class FlightSearchRequest {
     public FlightSearchRequest() {
         adults = 1;
         children = 0;
+        infants = 0;
         tripType = 'One Way';
         cabinClass = 'Economy';
         currencyCode = 'INR';

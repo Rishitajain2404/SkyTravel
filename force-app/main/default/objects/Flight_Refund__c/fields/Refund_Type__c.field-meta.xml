@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Refund_Type__c</fullName>
+    <label>Refund Type</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>false</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Passenger Cancellation</fullName><default>true</default><label>Passenger Cancellation</label></value>
+            <value><fullName>Full Booking Cancellation</fullName><default>false</default><label>Full Booking Cancellation</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

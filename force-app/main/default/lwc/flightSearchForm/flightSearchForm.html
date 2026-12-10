@@ -11,7 +11,7 @@
                     Round trip
                 </button>
             </div>
-            <span class="top-hint">Fares in INR · up to 9 travellers</span>
+            <span class="top-hint">Fares in INR · up to 9 seats · infants fly free on lap</span>
         </div>
 
         <!-- ROUTE -->
@@ -153,27 +153,51 @@
                 </div>
             </template>
 
-            <!-- ADULTS -->
-            <div class="field">
-                <span class="label-text">Adults</span>
-                <div class="counter">
-                    <button type="button" class="counter-button" data-field="adults"
-                        onclick={handleDecrease} disabled={adultsMinusDisabled}>−</button>
-                    <span class="counter-value">{adults}</span>
-                    <button type="button" class="counter-button" data-field="adults"
-                        onclick={handleIncrease} disabled={plusDisabled}>+</button>
-                </div>
-            </div>
+            <!-- TRAVELLERS -->
+            <div class="field travellers-field">
+                <span class="label-text">Travellers <span class="traveller-summary">{travellerSummary}</span></span>
+                <div class="travellers">
+                    <div class="traveller-row">
+                        <div class="traveller-info">
+                            <strong>Adults</strong>
+                            <small>{adultHint}</small>
+                        </div>
+                        <div class="counter">
+                            <button type="button" class="counter-button" data-field="adults"
+                                onclick={handleDecrease} disabled={adultsMinusDisabled}>−</button>
+                            <span class="counter-value">{adults}</span>
+                            <button type="button" class="counter-button" data-field="adults"
+                                onclick={handleIncrease} disabled={plusDisabled}>+</button>
+                        </div>
+                    </div>
 
-            <!-- CHILDREN -->
-            <div class="field">
-                <span class="label-text">Children</span>
-                <div class="counter">
-                    <button type="button" class="counter-button" data-field="children"
-                        onclick={handleDecrease} disabled={childrenMinusDisabled}>−</button>
-                    <span class="counter-value">{children}</span>
-                    <button type="button" class="counter-button" data-field="children"
-                        onclick={handleIncrease} disabled={plusDisabled}>+</button>
+                    <div class="traveller-row">
+                        <div class="traveller-info">
+                            <strong>Children</strong>
+                            <small>{childHint}</small>
+                        </div>
+                        <div class="counter">
+                            <button type="button" class="counter-button" data-field="children"
+                                onclick={handleDecrease} disabled={childrenMinusDisabled}>−</button>
+                            <span class="counter-value">{children}</span>
+                            <button type="button" class="counter-button" data-field="children"
+                                onclick={handleIncrease} disabled={plusDisabled}>+</button>
+                        </div>
+                    </div>
+
+                    <div class="traveller-row">
+                        <div class="traveller-info">
+                            <strong>Infants</strong>
+                            <small>{infantHint}</small>
+                        </div>
+                        <div class="counter">
+                            <button type="button" class="counter-button"
+                                onclick={handleDecreaseInfant} disabled={infantMinusDisabled}>−</button>
+                            <span class="counter-value">{infants}</span>
+                            <button type="button" class="counter-button"
+                                onclick={handleIncreaseInfant} disabled={infantPlusDisabled}>+</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 

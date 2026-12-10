@@ -5,17 +5,17 @@
 :host {
     display: block;
 
-    --st-navy: #0b1f44;
-    --st-navy-2: #12306b;
-    --st-brand: #2563eb;
-    --st-brand-dark: #1d4ed8;
-    --st-brand-soft: #eaf1ff;
+    --st-navy: #4c1d6b;
+    --st-navy-2: #a03aa8;
+    --st-brand: #db2777;
+    --st-brand-dark: #9333ea;
+    --st-brand-soft: #fce7f3;
     --st-accent: #f59e0b;
-    --st-bg: #f3f6fb;
+    --st-bg: #f7f0fc;
     --st-surface: #ffffff;
-    --st-text: #0f172a;
-    --st-muted: #64748b;
-    --st-border: #e2e8f0;
+    --st-text: #2b1b3d;
+    --st-muted: #7a6a8f;
+    --st-border: #ece3f5;
     --st-success: #15803d;
     --st-success-soft: #e8f7ee;
     --st-danger: #b91c1c;
@@ -23,7 +23,7 @@
     --st-warning: #b45309;
     --st-warning-soft: #fff4de;
     --st-radius: 16px;
-    --st-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --st-shadow: 0 10px 30px rgba(76, 29, 107,0.08);
 
     font-family: "Salesforce Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     color: var(--st-text);
@@ -112,7 +112,7 @@
     border: none;
     border-radius: 999px;
     background: transparent;
-    color: #c7d6f5;
+    color: #d8c4f2;
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -131,42 +131,39 @@
 }
 
 /* =====================================
-   HERO SECTION
+   HERO SECTION (animated sky)
 ===================================== */
 
 .hero {
     position: relative;
-    padding: 56px 20px 120px;
+    overflow: hidden;
+    padding: 72px 20px 150px;
     color: #ffffff;
     background:
-        radial-gradient(
-            600px 300px at 85% 10%,
-            rgba(59, 130, 246, 0.45),
-            transparent 70%
-        ),
-        radial-gradient(
-            500px 280px at 10% 110%,
-            rgba(245, 158, 11, 0.18),
-            transparent 70%
-        ),
         linear-gradient(
-            135deg,
-            var(--st-navy) 0%,
-            var(--st-navy-2) 100%
+            180deg,
+            #3b1457 0%,
+            #6d2a8f 38%,
+            #b4408f 72%,
+            #f08ab4 100%
         );
 }
 
 .hero-inner {
+    position: relative;
+    z-index: 5;
     max-width: 1100px;
     margin: 0 auto;
 }
 
 .eyebrow {
     display: inline-block;
-    padding: 6px 12px;
+    padding: 7px 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
-    color: #dbe7ff;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(6px);
+    color: #fdf2ff;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
@@ -174,23 +171,218 @@
 }
 
 .hero h1 {
-    margin: 18px 0 12px;
-    max-width: 680px;
-    font-size: clamp(30px, 5vw, 46px);
-    line-height: 1.12;
+    margin: 20px 0 14px;
+    max-width: 700px;
+    font-size: clamp(34px, 6vw, 58px);
+    line-height: 1.08;
     font-weight: 800;
+    letter-spacing: -0.5px;
+    text-shadow: 0 6px 30px rgba(59, 20, 87, 0.45);
 }
 
 .hero-accent {
-    color: #fbbf24;
+    background: linear-gradient(90deg, #ffd6ec, #f5d0fe, #e9d5ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .hero p {
     margin: 0;
-    max-width: 520px;
-    font-size: 16px;
-    line-height: 1.55;
-    color: #c7d6f5;
+    max-width: 560px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #f5e6ff;
+}
+
+.hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(6px);
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+/* ---------- sky layer ---------- */
+.sky {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.sun {
+    position: absolute;
+    right: 8%;
+    bottom: -90px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 214, 236, 0.9) 0%, rgba(244, 114, 182, 0.45) 45%, transparent 70%);
+    animation: sun-pulse 7s ease-in-out infinite;
+}
+
+.star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffffff;
+    animation: twinkle 3s ease-in-out infinite;
+}
+.s1 { top: 12%; left: 8%; }
+.s2 { top: 22%; left: 30%; animation-delay: 0.8s; }
+.s3 { top: 9%; left: 52%; animation-delay: 1.6s; }
+.s4 { top: 30%; left: 68%; animation-delay: 0.4s; }
+.s5 { top: 14%; left: 86%; animation-delay: 2.1s; }
+.s6 { top: 38%; left: 18%; animation-delay: 1.2s; }
+
+.flight-path {
+    position: absolute;
+    left: 0;
+    top: 6%;
+    width: 100%;
+    height: 70%;
+    opacity: 0.55;
+}
+.flight-path path {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    stroke-dasharray: 3 12;
+    stroke-linecap: round;
+    animation: dash-march 1.6s linear infinite;
+}
+
+/* clouds */
+.cloud {
+    position: absolute;
+    left: -260px;
+    width: 220px;
+    height: 64px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    filter: blur(1px);
+    animation: cloud-drift linear infinite;
+}
+.cloud::before,
+.cloud::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: inherit;
+}
+.cloud::before { width: 92px; height: 92px; top: -42px; left: 34px; }
+.cloud::after { width: 70px; height: 70px; top: -28px; left: 110px; }
+
+.c1 { top: 62%; animation-duration: 55s; }
+.c2 { top: 28%; transform: scale(0.7); opacity: 0.8; animation-duration: 75s; animation-delay: -30s; }
+.c3 { top: 74%; transform: scale(1.3); opacity: 0.6; animation-duration: 90s; animation-delay: -55s; }
+.c4 { top: 44%; transform: scale(0.5); opacity: 0.7; animation-duration: 65s; animation-delay: -12s; }
+
+/* planes */
+.plane {
+    position: absolute;
+    left: -160px;
+    display: flex;
+    align-items: center;
+}
+
+.plane-svg {
+    display: block;
+    width: 100%;
+    fill: #ffffff;
+    filter: drop-shadow(0 6px 10px rgba(59, 20, 87, 0.45));
+}
+
+.contrail {
+    position: absolute;
+    right: 92%;
+    top: 50%;
+    height: 3px;
+    width: 220px;
+    transform: translateY(-50%);
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85));
+}
+
+.plane-main {
+    top: 22%;
+    width: 84px;
+    animation: fly-main 16s linear infinite;
+}
+.plane-small {
+    top: 52%;
+    width: 46px;
+    opacity: 0.8;
+    animation: fly-small 26s linear infinite;
+    animation-delay: -9s;
+}
+.plane-small .contrail { width: 130px; }
+.plane-tiny {
+    top: 12%;
+    width: 28px;
+    opacity: 0.6;
+    animation: fly-tiny 38s linear infinite;
+    animation-delay: -20s;
+}
+.plane-tiny .contrail { width: 80px; }
+
+@keyframes fly-main {
+    0%   { transform: translate(0, 90px) rotate(-12deg); }
+    35%  { transform: translate(38vw, -10px) rotate(-3deg); }
+    70%  { transform: translate(78vw, 10px) rotate(6deg); }
+    100% { transform: translate(calc(100vw + 260px), 90px) rotate(14deg); }
+}
+@keyframes fly-small {
+    0%   { transform: translate(0, 20px) rotate(-4deg); }
+    50%  { transform: translate(55vw, -18px) rotate(2deg); }
+    100% { transform: translate(calc(100vw + 200px), 12px) rotate(5deg); }
+}
+@keyframes fly-tiny {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(calc(100vw + 160px), 40px) rotate(6deg); }
+}
+@keyframes cloud-drift {
+    from { translate: 0 0; }
+    to   { translate: calc(100vw + 520px) 0; }
+}
+@keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.7); }
+    50%      { opacity: 1; transform: scale(1.5); }
+}
+@keyframes dash-march {
+    to { stroke-dashoffset: -30; }
+}
+@keyframes sun-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50%      { transform: scale(1.08); opacity: 1; }
+}
+
+@media (max-width: 720px) {
+    .hero { padding: 48px 16px 130px; }
+    .plane-main { width: 62px; }
+    .sun { width: 220px; height: 220px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plane, .cloud, .star, .sun, .flight-path path { animation: none; }
+    .plane-main { left: 70%; top: 24%; }
 }
 
 .search-overlap {
@@ -271,7 +463,7 @@
     border-color: var(--st-brand);
     background: var(--st-brand);
     color: #ffffff;
-    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.15);
+    box-shadow: 0 0 0 5px rgba(219, 39, 119,0.15);
 }
 
 .stepper-item.done .stepper-marker {
@@ -413,7 +605,7 @@
 .pay-card {
     background: var(--st-surface); border: 1px solid var(--st-border);
     border-radius: 18px; padding: 22px; margin-bottom: 18px;
-    box-shadow: 0 6px 22px rgba(15, 23, 42, .05);
+    box-shadow: 0 6px 22px rgba(76, 29, 107,.05);
 }
 .pay-card-title {
     display: flex; align-items: center; gap: 10px;
@@ -433,8 +625,8 @@
 /* flight block */
 .pay-flight {
     padding: 18px; margin-bottom: 14px; border-radius: 14px;
-    background: linear-gradient(135deg, #f7faff 0%, #eef4ff 100%);
-    border: 1px solid #dfe9fb;
+    background: linear-gradient(135deg, #fdf7ff 0%, #f3e8ff 100%);
+    border: 1px solid #ead9fb;
 }
 .pay-flight:last-child { margin-bottom: 0; }
 .pay-flight-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -451,15 +643,15 @@
 .pay-airport-end { text-align: right; }
 .pay-route-line {
     flex: 1 1 60px; position: relative; height: 2px; min-width: 40px;
-    background: repeating-linear-gradient(90deg, #9db8ee 0 6px, transparent 6px 12px);
+    background: repeating-linear-gradient(90deg, #c4a3ee 0 6px, transparent 6px 12px);
 }
 .pay-plane {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    background: #f2f7ff; padding: 0 6px; color: var(--st-brand); font-size: 16px;
+    background: #faf2ff; padding: 0 6px; color: var(--st-brand); font-size: 16px;
 }
 .pay-flight-bottom {
     display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    margin-top: 14px; padding-top: 12px; border-top: 1px dashed #c9d9f5;
+    margin-top: 14px; padding-top: 12px; border-top: 1px dashed #d8c4f2;
     color: var(--st-muted); font-size: 13px;
 }
 .pay-flight-bottom strong { color: var(--st-navy); font-size: 16px; }
@@ -468,7 +660,7 @@
 /* passengers */
 .pay-passenger {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px;
-    border: 1px solid #edf0f6; border-radius: 12px; background: #fbfcff;
+    border: 1px solid #f0e8f7; border-radius: 12px; background: #fdfaff;
 }
 .pay-passenger:last-child { margin-bottom: 0; }
 .pay-avatar {
@@ -503,10 +695,10 @@
     width: 100%; padding: 15px 18px; border: 0; border-radius: 12px; cursor: pointer;
     font-size: 16px; font-weight: 800; color: #fff;
     background: linear-gradient(135deg, var(--st-brand) 0%, var(--st-brand-dark) 100%);
-    box-shadow: 0 10px 22px rgba(37, 99, 235, .28);
+    box-shadow: 0 10px 22px rgba(219, 39, 119,.28);
     transition: transform .15s ease, box-shadow .15s ease;
 }
-.pay-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 26px rgba(37, 99, 235, .34); }
+.pay-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 26px rgba(219, 39, 119,.34); }
 .pay-btn-ghost {
     width: 100%; margin-top: 10px; padding: 12px 16px; border-radius: 12px; cursor: pointer;
     border: 1px solid var(--st-border); background: #fff; color: var(--st-muted);
@@ -523,15 +715,15 @@
 
 .pay-waiting {
     display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px;
-    padding: 14px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe;
-    color: #1e3a8a; font-size: 13px;
+    padding: 14px; border-radius: 12px; background: #faf5ff; border: 1px solid #e9d5ff;
+    color: #6b21a8; font-size: 13px;
 }
-.pay-waiting p { margin: 2px 0 0; color: #475569; font-size: 12px; }
+.pay-waiting p { margin: 2px 0 0; color: #5b4b70; font-size: 12px; }
 .pay-waiting-actions { display: flex; gap: 14px; margin-top: 8px; }
-.pay-link { background: none; border: 0; padding: 0; color: #2563eb; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.pay-link { background: none; border: 0; padding: 0; color: #db2777; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
 .pay-spinner {
     flex: 0 0 22px; height: 22px; margin-top: 2px; border-radius: 50%;
-    border: 3px solid #bfdbfe; border-top-color: #2563eb; animation: pay-spin .9s linear infinite;
+    border: 3px solid #e9d5ff; border-top-color: #db2777; animation: pay-spin .9s linear infinite;
 }
 @keyframes pay-spin { to { transform: rotate(360deg); } }
 

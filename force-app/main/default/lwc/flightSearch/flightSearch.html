@@ -38,13 +38,49 @@
         <!-- STEP 1: FLIGHT SEARCH -->
         <div class={searchStepClass}>
             <section class="hero">
+                <!-- animated sky -->
+                <div class="sky" aria-hidden="true">
+                    <div class="sun"></div>
+                    <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+                    <span class="star s4"></span><span class="star s5"></span><span class="star s6"></span>
+
+                    <svg class="flight-path" viewBox="0 0 1200 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M-20 260 C 260 40, 700 20, 1220 200"></path>
+                    </svg>
+
+                    <div class="cloud c1"></div>
+                    <div class="cloud c2"></div>
+                    <div class="cloud c3"></div>
+                    <div class="cloud c4"></div>
+
+                    <div class="plane plane-main">
+                        <span class="contrail"></span>
+                        <svg class="plane-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M62 32 L41 27 L27 5 H20 L28 26 L13 26 L6 17 H2 L6 32 L2 47 H6 L13 38 L28 38 L20 59 H27 L41 37 L62 32 Z"></path></svg>
+                    </div>
+                    <div class="plane plane-small">
+                        <span class="contrail"></span>
+                        <svg class="plane-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M62 32 L41 27 L27 5 H20 L28 26 L13 26 L6 17 H2 L6 32 L2 47 H6 L13 38 L28 38 L20 59 H27 L41 37 L62 32 Z"></path></svg>
+                    </div>
+                    <div class="plane plane-tiny">
+                        <span class="contrail"></span>
+                        <svg class="plane-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M62 32 L41 27 L27 5 H20 L28 26 L13 26 L6 17 H2 L6 32 L2 47 H6 L13 38 L28 38 L20 59 H27 L41 37 L62 32 Z"></path></svg>
+                    </div>
+                </div>
+
                 <div class="hero-inner">
-                    <span class="eyebrow">Your journey starts here</span>
+                    <span class="eyebrow">✈ Your journey starts here</span>
                     <h1>
-                        From flight search
-                        <span class="hero-accent">to take-off.</span>
+                        Fly further,
+                        <span class="hero-accent">pay smarter.</span>
                     </h1>
-                    <p>Compare fares, choose your flights and complete your booking with confidence — all in one place.</p>
+                    <p>Compare fares, pick your flights and book in minutes — with secure payments, instant e-tickets and easy refunds.</p>
+
+                    <ul class="hero-chips">
+                        <li><span>⚡</span> Instant e-ticket</li>
+                        <li><span>🔒</span> Secure Razorpay payments</li>
+                        <li><span>↺</span> Refunds on cancellation</li>
+                        <li><span>👶</span> Infants fly free</li>
+                    </ul>
                 </div>
             </section>
 
@@ -278,6 +314,7 @@
                     onrefreshbookings={handleRefreshBookings}
                     onviewticket={handleViewTicket}
                     oncancelbooking={handleCancelBooking}
+                    oncancelentirebooking={handleCancelEntireBooking}
                     oncompletepayment={handleCompletePayment}>
                 </c-my-bookings>
             </main>

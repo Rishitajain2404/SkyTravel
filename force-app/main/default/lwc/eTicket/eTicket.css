@@ -1,15 +1,15 @@
 :host {
     display: block;
 
-    --st-navy: #0b1f44;
-    --st-navy-2: #12306b;
-    --st-brand: #2563eb;
-    --st-brand-dark: #1d4ed8;
-    --st-brand-soft: #eaf1ff;
+    --st-navy: #4c1d6b;
+    --st-navy-2: #a03aa8;
+    --st-brand: #db2777;
+    --st-brand-dark: #9333ea;
+    --st-brand-soft: #fce7f3;
     --st-surface: #ffffff;
-    --st-text: #0f172a;
-    --st-muted: #64748b;
-    --st-border: #e2e8f0;
+    --st-text: #2b1b3d;
+    --st-muted: #7a6a8f;
+    --st-border: #ece3f5;
     --st-success: #15803d;
     --st-success-soft: #e8f7ee;
     --st-danger: #b91c1c;
@@ -65,7 +65,7 @@
     border: 1px solid var(--st-border);
     border-radius: 20px;
     background: var(--st-surface);
-    box-shadow: 0 20px 50px rgba(11, 31, 68, 0.12);
+    box-shadow: 0 20px 50px rgba(76, 29, 107,0.12);
 }
 
 /* ---------- Header ---------- */
@@ -83,7 +83,7 @@
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 1px;
-    color: #9bb7ec;
+    color: #b794e8;
 }
 
 .ticket-header h1 {
@@ -121,7 +121,7 @@
     gap: 14px;
     padding: 18px 30px;
     border-bottom: 1px dashed var(--st-border);
-    background: #f8fafd;
+    background: #fcf8ff;
 }
 
 .reference span,
@@ -290,7 +290,7 @@
     margin-bottom: 10px;
     padding: 14px 16px;
     border-radius: 12px;
-    background: #f8fafd;
+    background: #fcf8ff;
 }
 
 .passenger-row strong {

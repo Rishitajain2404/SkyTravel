@@ -1,21 +1,21 @@
 :host {
     display: block;
 
-    --st-navy: #0b1f44;
-    --st-brand: #2563eb;
-    --st-brand-dark: #1d4ed8;
-    --st-brand-soft: #eaf1ff;
-    --st-bg: #f3f6fb;
+    --st-navy: #4c1d6b;
+    --st-brand: #db2777;
+    --st-brand-dark: #9333ea;
+    --st-brand-soft: #fce7f3;
+    --st-bg: #f7f0fc;
     --st-surface: #ffffff;
-    --st-text: #0f172a;
-    --st-muted: #64748b;
-    --st-border: #e2e8f0;
+    --st-text: #2b1b3d;
+    --st-muted: #7a6a8f;
+    --st-border: #ece3f5;
     --st-success: #15803d;
     --st-success-soft: #e8f7ee;
     --st-danger: #b91c1c;
     --st-danger-soft: #fdecec;
     --st-radius: 16px;
-    --st-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --st-shadow: 0 10px 30px rgba(76, 29, 107,0.08);
 }
 
 .results {
@@ -105,13 +105,13 @@
     border: 1px solid var(--st-border);
     border-radius: var(--st-radius);
     background: var(--st-surface);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 2px 8px rgba(76, 29, 107,0.04);
     overflow: hidden;
     transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .flight-card:hover {
-    border-color: #bcd0f7;
+    border-color: #d3b8f0;
     box-shadow: var(--st-shadow);
     transform: translateY(-1px);
 }
@@ -345,7 +345,7 @@
     gap: 8px;
     padding: 10px 22px;
     border-top: 1px solid var(--st-border);
-    background: #f8fafd;
+    background: #fcf8ff;
     font-size: 12px;
     color: var(--st-muted);
 }
@@ -411,7 +411,7 @@
     height: 14px;
     margin-bottom: 14px;
     border-radius: 7px;
-    background: linear-gradient(90deg, #eef2f8 25%, #f8fafd 50%, #eef2f8 75%);
+    background: linear-gradient(90deg, #f3ecfa 25%, #fcf8ff 50%, #f3ecfa 75%);
     background-size: 200% 100%;
     animation: shimmer 1.2s infinite linear;
 }
@@ -518,7 +518,7 @@
 .flight-details {
     padding: 18px 22px 20px;
     border-top: 1px solid var(--st-border);
-    background: #fbfdff;
+    background: #fdfaff;
 }
 
 .details-heading {

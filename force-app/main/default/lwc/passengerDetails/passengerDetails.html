@@ -9,15 +9,29 @@
                 <p>Enter the details exactly as they appear on each traveller's ID.</p>
             </div>
 
+            <div class="rules-banner">
+                <span class="rules-icon">ⓘ</span>
+                <div>
+                    <strong>{ruleSummary}</strong>
+                    <p>
+                        Adults 14+ · Children 2–13 · Infants under 2 (on an adult's lap, free).
+                        <template if:true={hasDependants}>
+                            Children and infants must travel with an adult, and each infant needs its own adult.
+                        </template>
+                    </p>
+                </div>
+            </div>
+
             <template if:true={hasPassengers}>
-                <template for:each={passengers} for:item="passenger">
+                <template for:each={displayPassengers} for:item="passenger">
                     <section key={passenger.id} class="passenger-card">
 
                         <div class="card-head">
                             <span class="avatar">{passenger.number}</span>
                             <div>
                                 <h2>Traveller {passenger.number}</h2>
-                                <span class="type-pill">{passenger.passengerType}</span>
+                                <span class={passenger.pillClass}>{passenger.passengerType}</span>
+                                <span class="type-range">{passenger.typeRange}</span>
                             </div>
                         </div>
 
@@ -27,6 +41,9 @@
                                 value={passenger.firstName}
                                 data-passenger-id={passenger.id}
                                 data-field="firstName"
+                                pattern="[A-Za-z .'\-]+"
+                                message-when-pattern-mismatch="Use letters only (spaces, . ' - allowed)."
+                                maxlength="40"
                                 onchange={handleInputChange}
                                 required>
                             </lightning-input>
@@ -36,6 +53,9 @@
                                 value={passenger.lastName}
                                 data-passenger-id={passenger.id}
                                 data-field="lastName"
+                                pattern="[A-Za-z .'\-]+"
+                                message-when-pattern-mismatch="Use letters only (spaces, . ' - allowed)."
+                                maxlength="40"
                                 onchange={handleInputChange}
                                 required>
                             </lightning-input>
@@ -44,7 +64,11 @@
                                 type="date"
                                 label="Date of birth"
                                 value={passenger.dateOfBirth}
-                                max={today}
+                                min={passenger.dobMin}
+                                max={passenger.dobMax}
+                                message-when-range-underflow={passenger.dobUnder}
+                                message-when-range-overflow={passenger.dobOver}
+                                field-level-help={passenger.dobHelp}
                                 data-passenger-id={passenger.id}
                                 data-field="dateOfBirth"
                                 onchange={handleInputChange}
@@ -67,6 +91,8 @@
                                 value={passenger.phone}
                                 data-passenger-id={passenger.id}
                                 data-field="phone"
+                                pattern="[+]?[0-9 \-]{8,15}"
+                                message-when-pattern-mismatch="Enter a valid phone number (8-15 digits)."
                                 onchange={handleInputChange}
                                 required>
                             </lightning-input>

@@ -55,6 +55,7 @@ public with sharing class FlightSearchController {
         String tripType,
         Integer adults,
         Integer children,
+        Integer infants,
         String cabinClass,
         String currencyCode,
         String departureAirport,
@@ -84,6 +85,7 @@ public with sharing class FlightSearchController {
             history.Trip_Type__c = tripType;
             history.Adults__c = adults;
             history.Children__c = children;
+            history.Infants__c = infants == null ? 0 : infants;
             history.Cabin_Class__c = cabinClass;
             history.Currency_Code__c = currencyCode;
 

@@ -1,4 +1,5 @@
 import { LightningElement, api } from 'lwc';
+import { ageOn, typeForAge, companionViolation } from 'c/passengerRules';
 
 export default class MyBookings extends LightningElement {
 
@@ -29,15 +30,51 @@ export default class MyBookings extends LightningElement {
     }
 
     get displayBookings() {
-        return (this.bookings || []).map(booking => ({
-            ...booking,
-            isConfirming: booking.Id === this.confirmingId,
-            canPay: booking.Booking_Status__c === 'Pending',
-            canCancel: !booking.isCancelled && !this.isConfirming(booking.Id),
-            passengerOptions: (booking.Passengers__r || []).filter(p => p.Passenger_Status__c !== 'Cancelled').map(p => ({ label: `${p.First_Name__c} ${p.Last_Name__c} (${p.Passenger_Type__c})`, value: p.Id })),
-            hasPassengerOptions: (booking.Passengers__r || []).some(p => p.Passenger_Status__c !== 'Cancelled'),
-            noPassengerOptions: !(booking.Passengers__r || []).some(p => p.Passenger_Status__c !== 'Cancelled')
-        }));
+        return (this.bookings || []).map(booking => {
+            const travelDate = booking.Departure_Date_Time__c
+                ? String(booking.Departure_Date_Time__c).substring(0, 10)
+                : null;
+
+            // Type from date of birth (also right for older records)
+            const typeOf = p =>
+                p.Date_of_Birth__c && travelDate
+                    ? typeForAge(ageOn(p.Date_of_Birth__c, travelDate))
+                    : p.Passenger_Type__c || 'Adult';
+
+            const active = (booking.Passengers__r || []).filter(
+                p => p.Passenger_Status__c !== 'Cancelled'
+            );
+
+            // A passenger can leave only if the others stay valid:
+            // children/infants need an adult, each infant needs its own adult.
+            const canLeave = passenger => {
+                const rest = active.filter(p => p.Id !== passenger.Id);
+                if (rest.length === 0) {
+                    return true;
+                }
+                const count = t => rest.filter(p => typeOf(p) === t).length;
+                return !companionViolation(count('Adult'), count('Child'), count('Infant'));
+            };
+
+            const options = active
+                .filter(canLeave)
+                .map(p => ({
+                    label: `${p.First_Name__c} ${p.Last_Name__c} (${typeOf(p)})`,
+                    value: p.Id
+                }));
+
+            const blocked = active.length - options.length;
+
+            return {
+                ...booking,
+                isConfirming: booking.Id === this.confirmingId,
+                canPay: booking.Booking_Status__c === 'Pending',
+                canCancel: !booking.isCancelled && booking.Id !== this.confirmingId,
+                passengerOptions: options,
+                hasLoneAdultRule: blocked > 0,
+                noPassengerOptions: options.length === 0
+            };
+        });
     }
 
     isConfirming(id) {
@@ -84,6 +121,16 @@ export default class MyBookings extends LightningElement {
             new CustomEvent('cancelbooking', {
                 detail: { bookingId, passengerId }
             })
+        );
+    }
+
+    handleCancelEntire(event) {
+        const bookingId = event.currentTarget.dataset.id;
+        this.confirmingId = null;
+        this.selectedPassengerId = '';
+
+        this.dispatchEvent(
+            new CustomEvent('cancelentirebooking', { detail: { bookingId } })
         );
     }
 

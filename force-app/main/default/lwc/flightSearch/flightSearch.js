@@ -1,5 +1,13 @@
 import { LightningElement } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import {
+    ageOn,
+    typeForAge,
+    companionViolation,
+    countTypes,
+    CHILD_MAX_AGE,
+    MAX_SEATED
+} from 'c/passengerRules';
 
 import searchFlights from '@salesforce/apex/FlightSearchController.searchFlights';
 import searchReturnFlights from '@salesforce/apex/FlightSearchController.searchReturnFlights';
@@ -54,6 +62,7 @@ export default class FlightSearch extends LightningElement {
     tripType = 'One Way';
     adults = 1;
     children = 0;
+    infants = 0;
     cabinClass = 'Economy';
     currencyCode = 'INR';
 
@@ -138,8 +147,11 @@ export default class FlightSearch extends LightningElement {
     // ==========================================
 
     get travellerLabel() {
-        const total = this.adults + this.children;
-        return total + (total === 1 ? ' traveller' : ' travellers');
+        const total = this.adults + this.children + this.infants;
+        const base = total + (total === 1 ? ' traveller' : ' travellers');
+        return this.infants
+            ? base + ' (incl. ' + this.infants + (this.infants === 1 ? ' infant)' : ' infants)')
+            : base;
     }
 
     get outboundHeading() {
@@ -227,6 +239,7 @@ get stepperItems() {
             outbound,
             returnFlight,
             travellerLabel: this.travellerLabel,
+            travelDate: this.outboundDate,
             cabinClass: this.cabinClass,
             totalLabel: this.formatMoney(total, this.currencyCode)
         };
@@ -303,6 +316,7 @@ get totalFareLabel() {
         this.tripType = details.tripType;
         this.adults = Number(details.adults);
         this.children = Number(details.children);
+        this.infants = Number(details.infants || 0);
         this.cabinClass = details.cabinClass;
         this.currencyCode = details.currencyCode || 'INR';
 
@@ -341,6 +355,7 @@ get totalFareLabel() {
                 tripType: this.tripType,
                 adults: this.adults,
                 children: this.children,
+                infants: this.infants,
                 cabinClass: this.cabinClass,
                 currencyCode: this.currencyCode
             };
@@ -371,6 +386,7 @@ get totalFareLabel() {
                 tripType: this.tripType,
                 adults: this.adults,
                 children: this.children,
+                infants: this.infants,
                 cabinClass: this.cabinClass,
                 currencyCode: this.currencyCode,
                 departureAirport: this.departureSearchText,
@@ -487,6 +503,7 @@ get totalFareLabel() {
                     tripType: 'Round Trip',
                     adults: this.adults,
                     children: this.children,
+                    infants: this.infants,
                     cabinClass: this.cabinClass,
                     currencyCode: this.currencyCode
                 }
@@ -598,6 +615,7 @@ get totalFareLabel() {
 
         addPassengers(this.adults, 'Adult');
         addPassengers(this.children, 'Child');
+        addPassengers(this.infants, 'Infant');
 
         this.bookingPassengers = passengers;
         this.step = STEP_PASSENGERS;
@@ -637,14 +655,8 @@ get totalFareLabel() {
 
     getAgeInYears(dateOfBirth) {
         if (!dateOfBirth) return 0;
-        const dob = new Date(`${dateOfBirth}T00:00:00`);
-        const today = new Date();
-        let age = today.getFullYear() - dob.getFullYear();
-        const monthDiff = today.getMonth() - dob.getMonth();
-        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) age--;
-        return age;
+        return ageOn(dateOfBirth, this.outboundDate);
     }
-
 
 async handleConfirmBooking() {
     if (this.isBooking) {
@@ -679,6 +691,53 @@ async handleConfirmBooking() {
         return;
     }
 
+    // ---- age / companion rules (same rules the server enforces) ----
+    const typeProblem = this.bookingPassengers.find(passenger => {
+        const actual = typeForAge(this.getAgeInYears(passenger.dateOfBirth));
+        return actual !== passenger.passengerType;
+    });
+
+    if (typeProblem) {
+        const actual = typeForAge(this.getAgeInYears(typeProblem.dateOfBirth));
+        this.showToast(
+            'Date of birth does not match',
+            'Traveller ' + typeProblem.number + ' is booked as ' +
+                typeProblem.passengerType + ' but the date of birth makes them ' +
+                actual + '. Adult: ' + (CHILD_MAX_AGE + 1) + '+, Child: 2-' +
+                CHILD_MAX_AGE + ', Infant: under 2.',
+            'error'
+        );
+        return;
+    }
+
+    const counts = countTypes(this.bookingPassengers, p => p.passengerType);
+    const companionError = companionViolation(counts.Adult, counts.Child, counts.Infant);
+
+    if (companionError) {
+        this.showToast('Booking not allowed', companionError, 'error');
+        return;
+    }
+
+    if (counts.Adult + counts.Child > MAX_SEATED) {
+        this.showToast('Too many travellers', 'Maximum ' + MAX_SEATED + ' adults and children per booking.', 'error');
+        return;
+    }
+
+    const seen = new Set();
+    for (const passenger of this.bookingPassengers) {
+        const key = [passenger.firstName, passenger.lastName, passenger.dateOfBirth]
+            .map(v => String(v || '').trim().toLowerCase()).join('|');
+        if (seen.has(key)) {
+            this.showToast(
+                'Duplicate traveller',
+                passenger.firstName + ' ' + passenger.lastName + ' has been added more than once.',
+                'error'
+            );
+            return;
+        }
+        seen.add(key);
+    }
+
     this.isBooking = true;
 
     try {
@@ -708,7 +767,7 @@ async handleConfirmBooking() {
                 phone: String(passenger.phone || '').trim(),
                 gender: String(passenger.gender || '').trim(),
                 dateOfBirth: passenger.dateOfBirth,
-                passengerType: age < 2 ? 'Infant' : (age < 12 ? 'Child' : 'Adult')
+                passengerType: typeForAge(age)
             };
         });
 
@@ -841,7 +900,7 @@ handleBackToPassengers() {
             try {
                 popup.document.write(
                     '<title>SkyTravel</title><body style="font-family:sans-serif;' +
-                    'text-align:center;padding-top:30vh;color:#475569">' +
+                    'text-align:center;padding-top:30vh;color:#5b4b70">' +
                     'Opening secure checkout…</body>'
                 );
             } catch (e) {
@@ -1095,6 +1154,11 @@ async loadBookings() {
                     !departureMillis ||
                     departureMillis <= Date.now(),
 
+                refundTotal: (booking.Refunds__r || [])
+                    .filter(r => r.Refund_Status__c !== 'Failed')
+                    .reduce((sum, r) => sum + Number(r.Amount__c || 0), 0),
+                refundFailed: (booking.Refunds__r || [])
+                    .some(r => r.Refund_Status__c === 'Failed'),
                 statusLabel: status,
                 statusClass: 'status-pill ' + status.toLowerCase(),
 
@@ -1119,6 +1183,18 @@ async loadBookings() {
                     booking.Currency_Code__c
                 )
             };
+        }).map(b => {
+            const hasRefund = b.refundTotal > 0;
+            return {
+                ...b,
+                hasRefund,
+                refundLabel: hasRefund
+                    ? this.formatMoney(b.refundTotal, 'INR')
+                    : '',
+                refundNote: b.refundFailed
+                    ? 'A refund could not be sent automatically and is being processed manually.'
+                    : 'Refunds reach the original payment method in 5-7 working days.'
+            };
         });
     } catch (error) {
         this.bookingsError =
@@ -1139,8 +1215,11 @@ async loadBookings() {
         const bookingId = event.detail.bookingId;
 
         try {
-            await cancelPassenger({ bookingId, passengerId: event.detail.passengerId });
-            this.showToast('Passenger cancelled', 'The selected passenger has been cancelled and the booking passenger count updated.', 'success');
+            const result = await cancelPassenger({
+                bookingId,
+                passengerId: event.detail.passengerId
+            });
+            this.showCancellationToast('Passenger cancelled', result);
             await this.loadBookings();
         } catch (error) {
             this.showToast(
@@ -1149,6 +1228,31 @@ async loadBookings() {
                 'error'
             );
         }
+    }
+
+    async handleCancelEntireBooking(event) {
+        const bookingId = event.detail.bookingId;
+
+        try {
+            const result = await requestCancellation({ bookingId });
+            this.showCancellationToast('Booking cancelled', result);
+            await this.loadBookings();
+        } catch (error) {
+            this.showToast(
+                'Cancellation failed',
+                error?.body?.message || error?.message || 'Unable to cancel booking.',
+                'error'
+            );
+        }
+    }
+
+    showCancellationToast(title, result) {
+        const failed = result?.status === 'Failed';
+        this.showToast(
+            title,
+            result?.message || 'The cancellation was saved.',
+            failed ? 'warning' : 'success'
+        );
     }
 
 

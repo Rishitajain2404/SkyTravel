@@ -55,7 +55,7 @@ public with sharing class RazorpayPaymentController {
         }
 
         // Razorpay expects paise: ₹100 = 10000 paise.
-        Integer amountInPaise = (amount * 100).intValue();
+        Integer amountInPaise = (amount * 100).setScale(0, RoundingMode.HALF_UP).intValue();
 
         // Retry-safe: reuse the unpaid order of this booking instead of
         // creating a duplicate payment record every time the user retries.
@@ -110,9 +110,20 @@ public with sharing class RazorpayPaymentController {
 
         if (res.getStatusCode() != 200 &&
             res.getStatusCode() != 201) {
+            String reason = 'HTTP ' + res.getStatusCode();
+            try {
+                Map<String, Object> errBody =
+                    (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
+                Map<String, Object> err =
+                    (Map<String, Object>) errBody.get('error');
+                if (err != null && err.get('description') != null) {
+                    reason = String.valueOf(err.get('description'));
+                }
+            } catch (Exception ignore) {
+                // keep the HTTP status as the reason
+            }
             throw new AuraHandledException(
-                'Razorpay order creation failed. HTTP status: ' +
-                res.getStatusCode()
+                'Razorpay order creation failed: ' + reason
             );
         }
 
@@ -244,7 +255,7 @@ public with sharing class RazorpayPaymentController {
             ((Decimal) result.get('amount')).intValue();
 
         Integer expectedAmount =
-            (payment.Amount__c * 100).intValue();
+            (payment.Amount__c * 100).setScale(0, RoundingMode.HALF_UP).intValue();
 
         if (returnedPaymentId != razorpayPaymentId ||
             returnedOrderId != payment.Razorpay_Order_ID__c ||

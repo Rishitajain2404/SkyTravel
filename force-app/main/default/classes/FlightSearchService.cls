@@ -179,6 +179,7 @@ public with sharing class FlightSearchService {
 
         returnRequest.adults = request.adults;
         returnRequest.children = request.children;
+        returnRequest.infants = request.infants;
         returnRequest.cabinClass = request.cabinClass;
         returnRequest.currencyCode = request.currencyCode;
 
@@ -832,15 +833,28 @@ return returnResults;
             );
         }
 
+        if (request.infants == null) {
+            request.infants = 0;
+        }
+
         if (
             request.adults == null ||
             request.adults < 1 ||
             request.children == null ||
             request.children < 0 ||
+            request.infants < 0 ||
             request.adults + request.children > 9
         ) {
             throw new AuraHandledException(
-                'Passenger count is invalid. Maximum 9 passengers.'
+                'Passenger count is invalid. At least 1 adult is required and ' +
+                'adults + children can be at most 9.'
+            );
+        }
+
+        if (request.infants > request.adults) {
+            throw new AuraHandledException(
+                'Each infant must travel with an adult. ' +
+                'Infants cannot outnumber adults.'
             );
         }
 

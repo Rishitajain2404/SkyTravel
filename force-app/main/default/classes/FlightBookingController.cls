@@ -1,5 +1,35 @@
 public with sharing class FlightBookingController {
 
+    // Passenger age rules (age on the day of the outbound flight):
+    //   Infant : under 2
+    //   Child  : 2 up to and including CHILD_MAX_AGE
+    //   Adult  : older than CHILD_MAX_AGE
+    public static final Integer INFANT_MAX_AGE = 1;
+    public static final Integer CHILD_MAX_AGE = 13;
+    public static final Integer MAX_SEATED_PASSENGERS = 9;
+
+    public static String passengerTypeForAge(Integer age) {
+        if (age <= INFANT_MAX_AGE) {
+            return 'Infant';
+        }
+        return age <= CHILD_MAX_AGE ? 'Child' : 'Adult';
+    }
+
+    // Returns null when valid, otherwise the reason it is not allowed.
+    public static String companionRuleViolation(
+        Integer adults,
+        Integer children,
+        Integer infants
+    ) {
+        if (adults == 0 && (children > 0 || infants > 0)) {
+            return 'Children and infants cannot travel alone. At least one adult is required.';
+        }
+        if (infants > adults) {
+            return 'Each infant needs its own adult. Infants cannot outnumber adults.';
+        }
+        return null;
+    }
+
     // ==========================================
     // 1. CREATE BOOKING
     // ==========================================
@@ -104,6 +134,10 @@ public with sharing class FlightBookingController {
 
         // Validate passengers and calculate chargeable passengers.
         Integer chargeablePassengers = 0;
+        Integer adultCount = 0;
+        Integer childCount = 0;
+        Integer infantCount = 0;
+        Set<String> seenPassengers = new Set<String>();
 
         Set<String> validGenders =
             new Set<String>{'Male', 'Female', 'Other'};
@@ -162,25 +196,72 @@ public with sharing class FlightBookingController {
                 departureDateTime.date()
             );
 
-            // Infants are stored as Child because the restricted
-            // picklist contains Adult and Child, not Infant.
-            if (age >= 2) {
-                chargeablePassengers++;
-            }
-
-            // Validate any supplied passenger type, including the
-            // older frontend value Infant. The saved type is derived
-            // from DOB so that the picklist receives only valid values.
+            String derivedType = passengerTypeForAge(age);
             String suppliedType = passenger.get('passengerType');
+            String fullName = (
+                passenger.get('firstName') + ' ' + passenger.get('lastName')
+            ).trim();
 
             if (!String.isBlank(suppliedType) &&
-                suppliedType != 'Adult' &&
-                suppliedType != 'Child' &&
-                suppliedType != 'Infant') {
+                suppliedType != derivedType) {
                 throw new AuraHandledException(
-                    'Passenger type must be Adult or Child.'
+                    fullName + ' is entered as ' + suppliedType +
+                    ' but the date of birth makes them ' + derivedType +
+                    ' (age ' + age + '). Adult: ' + (CHILD_MAX_AGE + 1) +
+                    '+, Child: 2-' + CHILD_MAX_AGE + ', Infant: under 2.'
                 );
             }
+
+            if (!Pattern.matches(
+                    '^[\\p{L} .\'\\-]+$',
+                    passenger.get('firstName').trim()
+                ) ||
+                !Pattern.matches(
+                    '^[\\p{L} .\'\\-]+$',
+                    passenger.get('lastName').trim()
+                )) {
+                throw new AuraHandledException(
+                    'Names can contain only letters, spaces, dots, apostrophes and hyphens.'
+                );
+            }
+
+            String duplicateKey = (
+                passenger.get('firstName').trim() + '|' +
+                passenger.get('lastName').trim() + '|' + dobText
+            ).toLowerCase();
+
+            if (!seenPassengers.add(duplicateKey)) {
+                throw new AuraHandledException(
+                    fullName + ' has been added more than once.'
+                );
+            }
+
+            if (derivedType == 'Adult') {
+                adultCount++;
+            } else if (derivedType == 'Child') {
+                childCount++;
+            } else {
+                infantCount++;
+            }
+
+            // Infants under 2 travel on an adult's lap and are not charged.
+            if (derivedType != 'Infant') {
+                chargeablePassengers++;
+            }
+        }
+
+        String companionError =
+            companionRuleViolation(adultCount, childCount, infantCount);
+
+        if (companionError != null) {
+            throw new AuraHandledException(companionError);
+        }
+
+        if (adultCount + childCount > MAX_SEATED_PASSENGERS) {
+            throw new AuraHandledException(
+                'A booking can have at most ' + MAX_SEATED_PASSENGERS +
+                ' adults and children (infants are not counted).'
+            );
         }
 
         // ======================================
@@ -244,8 +325,7 @@ public with sharing class FlightBookingController {
                 departureDateTime.date()
             );
 
-            String savedPassengerType =
-                age < 12 ? 'Child' : 'Adult';
+            String savedPassengerType = passengerTypeForAge(age);
 
             passengerRecords.add(
                 new Flight_Passenger__c(
@@ -350,7 +430,7 @@ public with sharing class FlightBookingController {
     // 6. GET CURRENT USER'S BOOKINGS
     // ==========================================
 
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Flight_Booking__c> getMyBookings() {
         return [
             SELECT Id, Name,
@@ -370,6 +450,9 @@ public with sharing class FlightBookingController {
                     Passenger_Type__c, Passenger_Status__c,
                     Date_of_Birth__c
                  FROM Passengers__r
+                 ORDER BY CreatedDate ASC),
+                (SELECT Id, Amount__c, Refund_Status__c
+                 FROM Refunds__r
                  ORDER BY CreatedDate ASC)
             FROM Flight_Booking__c
             WHERE CreatedById = :UserInfo.getUserId()
@@ -383,7 +466,7 @@ public with sharing class FlightBookingController {
     // ==========================================
 
     @AuraEnabled
-    public static void cancelPassenger(
+    public static RazorpayRefundService.RefundResult cancelPassenger(
         Id bookingId,
         Id passengerId
     ) {
@@ -397,8 +480,8 @@ public with sharing class FlightBookingController {
         }
 
         List<Flight_Passenger__c> passengerRecords = [
-            SELECT Id, Date_of_Birth__c, Passenger_Type__c,
-                Passenger_Status__c
+            SELECT Id, First_Name__c, Last_Name__c, Date_of_Birth__c,
+                Passenger_Type__c, Passenger_Status__c
             FROM Flight_Passenger__c
             WHERE Flight_Booking__c = :bookingId
             FOR UPDATE
@@ -407,14 +490,26 @@ public with sharing class FlightBookingController {
         Flight_Passenger__c selectedPassenger;
 
         Integer oldChargeableCount = 0;
-        Integer activeCount = 0;
+        Integer adultsLeft = 0;
+        Integer childrenLeft = 0;
+        Integer infantsLeft = 0;
 
         for (Flight_Passenger__c p : passengerRecords) {
             if (p.Passenger_Status__c != 'Cancelled') {
-                activeCount++;
-
                 if (isChargeable(p, booking.Departure_Date_Time__c)) {
                     oldChargeableCount++;
+                }
+
+                // Count who would remain if the selected passenger left.
+                if (p.Id != passengerId) {
+                    String t = effectiveType(p, booking.Departure_Date_Time__c);
+                    if (t == 'Adult') {
+                        adultsLeft++;
+                    } else if (t == 'Child') {
+                        childrenLeft++;
+                    } else {
+                        infantsLeft++;
+                    }
                 }
             }
 
@@ -435,13 +530,27 @@ public with sharing class FlightBookingController {
             );
         }
 
+        // Children and infants cannot be left without an adult, and every
+        // infant needs its own adult.
+        String cancelBlock = (adultsLeft + childrenLeft + infantsLeft) == 0
+            ? null
+            : companionRuleViolation(adultsLeft, childrenLeft, infantsLeft);
+
+        if (cancelBlock != null) {
+            throw new AuraHandledException(
+                cancelBlock +
+                ' Cancel the child/infant first, or cancel the entire booking.'
+            );
+        }
+
         // Recover the per-passenger fare before changing the count.
         Decimal outboundUnitFare = 0;
         Decimal returnUnitFare = 0;
 
         if (oldChargeableCount > 0) {
             outboundUnitFare =
-                booking.Price__c / oldChargeableCount;
+                (booking.Price__c == null ? 0 : booking.Price__c) /
+                oldChargeableCount;
 
             if (booking.Trip_Type__c == 'Round Trip' &&
                 booking.Return_Price__c != null) {
@@ -449,9 +558,6 @@ public with sharing class FlightBookingController {
                     booking.Return_Price__c / oldChargeableCount;
             }
         }
-
-        selectedPassenger.Passenger_Status__c = 'Cancelled';
-        update selectedPassenger;
 
         Integer remainingPassengers = 0;
         Integer remainingChargeable = 0;
@@ -470,20 +576,48 @@ public with sharing class FlightBookingController {
             }
         }
 
+        // Refund = the fare of the cancelled passenger (0 for non-chargeable infants).
+        Decimal fareToRefund = 0;
+        if (isChargeable(selectedPassenger, booking.Departure_Date_Time__c)) {
+            fareToRefund = (outboundUnitFare + returnUnitFare)
+                .setScale(2, RoundingMode.HALF_UP);
+        }
+
+        // Callout FIRST (Salesforce does not allow a callout after DML).
+        RazorpayRefundService.RefundResult refund =
+            RazorpayRefundService.issueRefund(bookingId, fareToRefund);
+
+        selectedPassenger.Passenger_Status__c = 'Cancelled';
+        update selectedPassenger;
+
         booking.Total_Passengers__c = remainingPassengers;
 
         booking.Price__c =
-            outboundUnitFare * remainingChargeable;
+            (outboundUnitFare * remainingChargeable)
+                .setScale(2, RoundingMode.HALF_UP);
 
         if (booking.Trip_Type__c == 'Round Trip') {
             booking.Return_Price__c =
-                returnUnitFare * remainingChargeable;
+                (returnUnitFare * remainingChargeable)
+                    .setScale(2, RoundingMode.HALF_UP);
         }
 
-        booking.Booking_Status__c =
-            remainingPassengers == 0 ? 'Cancelled' : 'Confirmed';
+        // Do not turn an unpaid (Pending) booking into Confirmed.
+        if (remainingPassengers == 0) {
+            booking.Booking_Status__c = 'Cancelled';
+        }
 
         update booking;
+
+        RazorpayRefundService.recordRefund(
+            bookingId,
+            refund,
+            (selectedPassenger.First_Name__c + ' ' +
+                selectedPassenger.Last_Name__c).trim(),
+            'Passenger Cancellation'
+        );
+
+        return refund;
     }
 
     // ==========================================
@@ -494,16 +628,26 @@ public with sharing class FlightBookingController {
         Flight_Passenger__c passenger,
         Datetime departureDateTime
     ) {
-        if (passenger.Date_of_Birth__c == null) {
-            return passenger.Passenger_Type__c != 'Child';
+        return effectiveType(passenger, departureDateTime) != 'Infant';
+    }
+
+    // Type from the date of birth (also fixes older records where an
+    // infant was saved as Child); falls back to the stored type.
+    private static String effectiveType(
+        Flight_Passenger__c passenger,
+        Datetime departureDateTime
+    ) {
+        if (passenger.Date_of_Birth__c != null && departureDateTime != null) {
+            return passengerTypeForAge(
+                calculateAge(
+                    passenger.Date_of_Birth__c,
+                    departureDateTime.date()
+                )
+            );
         }
-
-        Integer age = calculateAge(
-            passenger.Date_of_Birth__c,
-            departureDateTime.date()
-        );
-
-        return age >= 2;
+        return passenger.Passenger_Type__c == null
+            ? 'Adult'
+            : passenger.Passenger_Type__c;
     }
 
     // ==========================================
@@ -511,7 +655,9 @@ public with sharing class FlightBookingController {
     // ==========================================
 
     @AuraEnabled
-    public static void requestCancellation(Id bookingId) {
+    public static RazorpayRefundService.RefundResult requestCancellation(
+        Id bookingId
+    ) {
         Flight_Booking__c booking = getOwnedBooking(bookingId);
         validateBeforeDeparture(booking);
 
@@ -527,6 +673,18 @@ public with sharing class FlightBookingController {
             WHERE Flight_Booking__c = :bookingId
             FOR UPDATE
         ];
+
+        // Whatever is still on the booking gets refunded.
+        Decimal fareToRefund =
+            (booking.Price__c == null ? 0 : booking.Price__c) +
+            (booking.Trip_Type__c == 'Round Trip' &&
+                booking.Return_Price__c != null
+                ? booking.Return_Price__c
+                : 0);
+
+        // Callout FIRST (no DML before a callout).
+        RazorpayRefundService.RefundResult refund =
+            RazorpayRefundService.issueRefund(bookingId, fareToRefund);
 
         for (Flight_Passenger__c p : passengers) {
             p.Passenger_Status__c = 'Cancelled';
@@ -545,6 +703,15 @@ public with sharing class FlightBookingController {
         }
 
         update booking;
+
+        RazorpayRefundService.recordRefund(
+            bookingId,
+            refund,
+            'All passengers',
+            'Full Booking Cancellation'
+        );
+
+        return refund;
     }
 
     // ==========================================
